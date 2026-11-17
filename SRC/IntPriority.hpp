@@ -28,10 +28,10 @@ namespace Priorities {
   // --- Группа 0 --- 8 подгрупп (критические и системные прерывания) ---
 
   // ---  Группа 1  --- 8 подгрупп
-
+  constexpr unsigned int Timer3 = make_priority(EG::group1, ES::sgroup0);
+  
   // ---  Группа 2  --- 8 подгрупп
   constexpr unsigned int UART0 = make_priority(EG::group2, ES::sgroup0);
-  constexpr unsigned int UART2 = make_priority(EG::group2, ES::sgroup1);
   
   // ---  Группа 3  --- 8 подгрупп
   
@@ -40,10 +40,10 @@ namespace Priorities {
   // --- инициализация NVIC --- 
   inline void initPriorities() { 
     
-    NVIC_SetPriorityGrouping(G4S8); // распределение по группам 
+    NVIC_SetPriorityGrouping(G4S8);             // распределение по группам 
     
-    NVIC_SetPriority(UART0_IRQn, UART0);     // Терминал
-    NVIC_SetPriority(UART2_IRQn, UART2);     // ModBus
+    NVIC_SetPriority(TIMER3_IRQn, Timer3);      // СИФУ
+    NVIC_SetPriority(UART0_IRQn, UART0);        // Терминал
     
   }
 }

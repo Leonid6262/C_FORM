@@ -74,20 +74,10 @@ bool CTerminalUartDriver::poll_rx(unsigned char& byte) {
   unsigned int dTrsTx = SysT::TC() - prev_TC0_Tx;
   unsigned int dTrsRx = SysT::TC() - prev_TC0_Rx;
   
-  if (bLampTx && (dTrsTx > LAMP_PERIOD_TICKS)) {
-    bLampTx = false;
-    LampPultTxOff();
-  }
-  if (bLampRx && (dTrsRx > LAMP_PERIOD_TICKS)) {
-    bLampRx = false;
-    LampPultRxOff();
-  }
   
   if (UART->LSR & RDR_F)  // RDR flag. Есть данные для чтения
   {
     byte = UART->RBR;
-    LampPultRxOn();
-    bLampRx = true;
     prev_TC0_Rx = SysT::TC();
     return true;
   }
@@ -109,8 +99,6 @@ void CTerminalUartDriver::irq_handler() {
         break;
       }
     }
-    LampPultTxOn();
-    bLampTx = true; 
     prev_TC0_Tx = SysT::TC();
   }
 }

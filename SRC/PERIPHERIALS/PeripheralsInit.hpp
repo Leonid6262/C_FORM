@@ -34,6 +34,8 @@ namespace P {
   constexpr LPC_RTC_TypeDef* RTC = LPC_RTC;
   
   constexpr LPC_EEPROM_TypeDef* EEPROM = LPC_EEPROM;
+  
+  constexpr LPC_PWM_TypeDef* PULS_PWM = LPC_PWM0;  // PWM ИУ
 
 }
 
@@ -41,91 +43,32 @@ class CPERIPHERIALS_INIT {
 
 public:
   
-  void initDOutputs() {  
-    
+  void initDOutputs() {      
     // Дискретные выходы
-    
-    P::G1->SET = 0xFFFFFFFF; 
-    P::G1->CLR =        
-        (1UL << bg::B_TP)               | 
-        (1UL << bg::B_TN)               |
-        (1UL << bg::B_LampFault)        | 
-        //(1UL << bg::B_LampReady)        |
-        //(1UL << bg::B_LampAlarm1)       |
-        //(1UL << bg::B_LampAlarm2)       |
-        (1UL << bg::B_LampPult1)        |
-        (1UL << bg::B_LampPult2)        |
-        (1UL << bg::B_RelReady)         |
-        (1UL << bg::B_RelAlarm1)        | 
-        (1UL << bg::B_RelAlarm2);
-    P::G2->CLR = 0xFFFFFFFF;
     P::G3->CLR = 0xFFFFFFFF;
-    P::G4->CLR = 0xFFFFFFFF;
-    P::G5->CLR = 0xFFFFFFFF;
-    
-    // Настройка направления на вывод
-    P::G1->DIR |= (1UL << bg::B_LampFault);          
-    
-    P::G1->DIR |= (1UL << bg::B_RelReady);      
-    P::G1->DIR |= (1UL << bg::B_RelAlarm1);     
-    P::G1->DIR |= (1UL << bg::B_RelAlarm2);     
-    
-    P::G1->DIR |= (1UL << bg::B_TP);            
-    P::G1->DIR |= (1UL << bg::B_TN);            
-    
-    P::G1->DIR |= (1UL << bg::B_LampReady);     
-    P::G1->DIR |= (1UL << bg::B_LampAlarm1);    
-    P::G1->DIR |= (1UL << bg::B_LampAlarm2); 
-    P::G1->DIR |= (1UL << bg::B_LampPult1); 
-    P::G1->DIR |= (1UL << bg::B_LampPult2);
-          
-    P::G3->DIR = 0x00000000;
-    P::G4->DIR = 0x00000000;
-    P::G5->DIR = 0x00000000;
+    P::G3->SET = 0x3F3F0000;   // V6...V1, U6...U1
+    P::G3->DIR = 0x3F3F0000;    
   }
-  
-  
+    
   void powerON() {
-    P::SC->PCONP |= CLKPWR_PCONP_PCPWM1;      
-    P::SC->PCONP |= CLKPWR_PCONP_PCTIM0;      
-    P::SC->PCONP |= CLKPWR_PCONP_PCUART0;  
-    P::SC->PCONP |= CLKPWR_PCONP_PCUART2;        
-    P::SC->PCONP |= CLKPWR_PCONP_PCSSP1;          
-    P::SC->PCONP |= CLKPWR_PCONP_PCGPDMA;      
+    P::SC->PCONP |= CLKPWR_PCONP_PCTIM0;
+    P::SC->PCONP |= CLKPWR_PCONP_PCTIM1;
+    P::SC->PCONP |= CLKPWR_PCONP_PCTIM2;
+    P::SC->PCONP |= CLKPWR_PCONP_PCTIM3;    
+      
+    P::SC->PCONP |= CLKPWR_PCONP_PCUART0;      
   }
   
-  void initIOCON() {
-    
-    P::IOCON->P1_24  = bf::IOCON_PORT_PWM;                  // P1_24 -> PWM1:5 PWM_DAC1
-    
-    P::IOCON->P1_31 = bf::D_MODE_PULLUP | bf::IOCON_SPI1;   // SCK1
-    P::IOCON->P0_14 = bf::D_MODE_PULLUP | bf::IOCON_SPI1;   // SSEL1
-    P::IOCON->P0_12 = bf::D_MODE_PULLUP | bf::IOCON_SPI1;   // MISO1
-    P::IOCON->P0_13 = bf::D_MODE_PULLUP | bf::IOCON_SPI1;   // MOSI1
-    
-    P::IOCON->P0_0 = bf::IOCON_U0_TXD;          // U0_TXD
-    P::IOCON->P0_1 = bf::IOCON_U0_RXD;          // U0_RXD
-    
-    P::IOCON->P1_19 = bf::IOCON_U2_OE;          // U2_OE
-    P::IOCON->P0_10 = bf::IOCON_U2_TXD;         // U2_TXD
-    P::IOCON->P0_11 = bf::IOCON_U2_RXD;         // U2_RXD
-    
-    // Настройка RMII пинов
-    P::IOCON->P1_0 = bEMC::FUNC_ENET;                           // ENET_TXD0
-    P::IOCON->P1_1 = bEMC::FUNC_ENET;                           // ENET_TXD1
-    P::IOCON->P1_4 |= bEMC::FUNC_ENET | bEMC::MODE_PULLUP;      // ENET_TX_EN
-    P::IOCON->P1_8 |= bEMC::FUNC_ENET | bEMC::MODE_PULLUP;      // ENET_CRS_DV
-    P::IOCON->P1_9 = bEMC::FUNC_ENET;                           // ENET_RXD0
-    P::IOCON->P1_10 = bEMC::FUNC_ENET;                          // ENET_RXD1
-    P::IOCON->P1_14 |= bEMC::FUNC_ENET | bEMC::MODE_PULLUP;     // RXER
-    P::IOCON->P1_15 |= bEMC::FUNC_ENET | bEMC::MODE_PULLUP;     // RXCK
-    P::IOCON->P1_16 |= bEMC::FUNC_ENET | bEMC::MODE_PULLUP;     // MDC
-    P::IOCON->P1_17 |= bEMC::FUNC_ENET | bEMC::MODE_PULLUP;     // MDIO
-    
+  void initIOCON() {    
+    P::IOCON->P0_2 = bf::IOCON_U0_TXD;          // U0_TXD
+    P::IOCON->P0_3 = bf::IOCON_U0_RXD;          // U0_RXD    
   }
   
   void initTimers() {     
     P::SYST->PR =  6 - 1;  // 10 МГц, 1 тик = 0.1 мкс
+    P::TIM1->PR = 60 - 1;  // 1 МГц, 1 тик = 1.0 мкс
+    P::TIM2->PR = 60 - 1;  // 1 МГц
+    P::TIM3->PR = 60 - 1;  // 1 МГц   
     P::SYST->TCR |= 0x1;   // Включение системного таймера (TIM0)
   }
   

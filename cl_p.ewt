@@ -2851,73 +2851,25 @@
     <group>
         <name>SRC</name>
         <group>
-            <name>ANALOG</name>
-            <file>
-                <name>$PROJ_DIR$\SRC\ANALOG\adc.cpp</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\SRC\ANALOG\dac.cpp</name>
-            </file>
-        </group>
-        <group>
-            <name>ENET</name>
-            <file>
-                <name>$PROJ_DIR$\SRC\ENET\emac.cpp</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\SRC\ENET\enet_drv.cpp</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\SRC\ENET\net_structs.hpp</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\SRC\ENET\udp_server.cpp</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\SRC\ENET\udp_server.hpp</name>
-            </file>
-        </group>
-        <group>
-            <name>MB_SLAVE</name>
-            <file>
-                <name>$PROJ_DIR$\SRC\MB_SLAVE\mb_rtu_slave.cpp</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\SRC\MB_SLAVE\mb_udp_slave.cpp</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\SRC\MB_SLAVE\mbDataProxy.hpp</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\SRC\MB_SLAVE\mbUartDriver.cpp</name>
-            </file>
-        </group>
-        <group>
             <name>PERIPHERIALS</name>
             <file>
                 <name>$PROJ_DIR$\SRC\PERIPHERIALS\ControlBits.hpp</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\SRC\PERIPHERIALS\emc.hpp</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\SRC\PERIPHERIALS\PeripheralsInit.hpp</name>
             </file>
         </group>
         <group>
-            <name>PROCESS</name>
+            <name>PULSES</name>
             <file>
-                <name>$PROJ_DIR$\SRC\PROCESS\event_log.cpp</name>
+                <name>$PROJ_DIR$\SRC\PULSES\handlers_IRQ.cpp</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\SRC\PROCESS\process.cpp</name>
+                <name>$PROJ_DIR$\SRC\PULSES\SIFU.cpp</name>
             </file>
         </group>
         <group>
             <name>SERIAL</name>
-            <file>
-                <name>$PROJ_DIR$\SRC\SERIAL\set_spi.hpp</name>
-            </file>
             <file>
                 <name>$PROJ_DIR$\SRC\SERIAL\set_uart.cpp</name>
             </file>
@@ -2930,16 +2882,10 @@
                     <name>$PROJ_DIR$\SRC\TERMINAL\TERMINAL_CODE\key_kodes.hpp</name>
                 </file>
                 <file>
-                    <name>$PROJ_DIR$\SRC\TERMINAL\TERMINAL_CODE\log_display.cpp</name>
-                </file>
-                <file>
                     <name>$PROJ_DIR$\SRC\TERMINAL\TERMINAL_CODE\menu_navigation.cpp</name>
                 </file>
                 <file>
                     <name>$PROJ_DIR$\SRC\TERMINAL\TERMINAL_CODE\string_utils.cpp</name>
-                </file>
-                <file>
-                    <name>$PROJ_DIR$\SRC\TERMINAL\TERMINAL_CODE\terminal_manager.cpp</name>
                 </file>
                 <file>
                     <name>$PROJ_DIR$\SRC\TERMINAL\TERMINAL_CODE\terminalUartDriver.cpp</name>
@@ -2962,25 +2908,13 @@
             <name>$PROJ_DIR$\SRC\bool_name.hpp</name>
         </file>
         <file>
-            <name>$PROJ_DIR$\SRC\Config.hpp</name>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\SRC\controllerDMA.cpp</name>
-        </file>
-        <file>
             <name>$PROJ_DIR$\SRC\crc16.hpp</name>
         </file>
         <file>
             <name>$PROJ_DIR$\SRC\IntPriority.hpp</name>
         </file>
         <file>
-            <name>$PROJ_DIR$\SRC\out_4_20mA.cpp</name>
-        </file>
-        <file>
             <name>$PROJ_DIR$\SRC\pause_us.hpp</name>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\SRC\rtc.cpp</name>
         </file>
         <file>
             <name>$PROJ_DIR$\SRC\settings_eep.cpp</name>

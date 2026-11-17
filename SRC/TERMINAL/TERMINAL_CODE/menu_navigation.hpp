@@ -7,18 +7,13 @@
 #include "terminalUartDriver.hpp"
 #include "settings_eep.hpp"
 #include "bool_name.hpp"
-#include "process.hpp"
-#include "adc.hpp"
-#include "rtc.hpp"
-#include "log_display.hpp"
 #include "key_kodes.hpp"
 
 class CTerminalManager;
 
 class CMenuNavigation {
 public:
-  CMenuNavigation(CTerminalUartDriver&, CEEPSettings&, CPROCESS&);
-  CPROCESS& rProcess;
+  CMenuNavigation(CTerminalUartDriver&, CEEPSettings&);
 
   void get_key(bool only_ctr_enter = false);
   void set_pTerminal(CTerminalManager*);

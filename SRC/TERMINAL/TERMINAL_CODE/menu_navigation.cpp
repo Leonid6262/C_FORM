@@ -2,11 +2,10 @@
 #include "string_utils.hpp"
 #include "menu_factory.hpp"
 #include "pause_us.hpp"
-#include "terminal_manager.hpp"
 
 
-CMenuNavigation::CMenuNavigation(CTerminalUartDriver& uartDrv, CEEPSettings& rSet, CPROCESS& rProcess) :  
-  uartDrv(uartDrv), rProcess(rProcess) {  
+CMenuNavigation::CMenuNavigation(CTerminalUartDriver& uartDrv, CEEPSettings& rSet) :  
+  uartDrv(uartDrv) /*rProcess(rProcess)*/ {  
   
   // очистка экрана
   unsigned char clr_data[] = {"                \r\n"};
@@ -30,11 +29,11 @@ CMenuNavigation::CMenuNavigation(CTerminalUartDriver& uartDrv, CEEPSettings& rSe
   Pause_us(3000000);
   
   // Создание дерева узлов меню
-  MENU = MENU_Factory(rProcess, CEEPSettings::getInstance(), rProcess.rRTC);  
+  MENU = MENU_Factory(CEEPSettings::getInstance());  
   currentList = &MENU;
   render_menu();
   
-  handleEnter(); // Переход в Индикацию
+  //handleEnter(); // Переход в Индикацию
   first_render();
 }
 
@@ -111,7 +110,7 @@ void CMenuNavigation::get_key(bool only_fn_enter) {
         uartDrv.sendBuffer(text2, 18);
       }
     }
-    rProcess.prev_TC0_Phase = SysT::TC();
+    //rProcess.prev_TC0_Phase = SysT::TC();
     return;
   }
   
@@ -150,7 +149,6 @@ void CMenuNavigation::set_pTerminal(CTerminalManager* pTerminal_manager){
 }
 
 void CMenuNavigation::first_render(){
-  rProcess.rRTC.update_for_set();
   render_menu();
 }
 
@@ -360,10 +358,10 @@ void CMenuNavigation::Key_Handler(EKey_code key) {
     
     if (dTrs >= DISPLAY_PERIOD_TICKS) {
       
-      if(rProcess.rRTC.set_date_time) {
-        rProcess.rRTC.set_date_time = false; 
-        rProcess.rRTC.setDateTime(rProcess.rRTC.DateTimeForSet);
-      }
+//      if(rProcess.rRTC.set_date_time) {
+//        rProcess.rRTC.set_date_time = false; 
+//        rProcess.rRTC.setDateTime(rProcess.rRTC.DateTimeForSet);
+//      }
            
       prev_TC0 = SysT::TC();
       elapsed_ms += dTrs / 10000; // пересчёт в мс      
@@ -560,9 +558,9 @@ void CMenuNavigation::handleEscape() {
     cursorLine = f.cursorLine;
 
     render_menu();
-  } else {
-    pTerminal_manager->switchToLog(); // переключаемся в режим отображения журнала
-  }
+  } //else {
+    //pTerminal_manager->switchToLog(); // переключаемся в режим отображения журнала
+    //}
 }
 
 //  Обработка Fn+UP, Fn+DOWN и Fn+ESC (изменеие приращения)
