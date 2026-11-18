@@ -10,10 +10,13 @@ namespace menu_alias {
 
 // таблица переводов (масштабируемая)
 static const struct {
-    const char* SETTINGS[G_CONST::Nlang]       = {"УСТАВКИ",         "SETPOINT",         "УСТАВКИ"     };
-    const char* TESTS[G_CONST::Nlang]          = {"ТЕСТЫ",           "TESTS",            "ТЕСТИ"       };
-    const char* INFO[G_CONST::Nlang]           = {"ИНФОРМАЦИЯ",      "INFO",             "IНФОРМАЦIЯ"};
-    const char* LANGUAGE[G_CONST::Nlang]       = {"ЯЗЫК",            "LANGUAGE",         "МОВА"        };  
+    const char* SETTINGS[G_CONST::Nlang]       = {"УСТАВКИ",         "SETPOINT",         "УСТАВКИ"          };
+    const char* BRIDGE[G_CONST::Nlang]         = {"МОСТ",            "BRIDGE",           "МIСТ"             };
+    const char* TESTS[G_CONST::Nlang]          = {"ТЕСТЫ",           "TESTS",            "ТЕСТИ"            };
+    const char* TESTS_S[G_CONST::Nlang]        = {"СТАНДАРТ. ТЕСТЫ", "STANDARD TESTS",   "СТАНДАРТНI ТЕСТИ" };
+    const char* TESTS_M[G_CONST::Nlang]        = {"РУЧНОЙ РЕЖИМ",    "MANUAL MODE",      "РУЧНИЙ РЕЖИМ"     };
+    const char* INFO[G_CONST::Nlang]           = {"ИНФОРМАЦИЯ",      "INFO",             "IНФОРМАЦIЯ"       };
+    const char* LANGUAGE[G_CONST::Nlang]       = {"ЯЗЫК",            "LANGUAGE",         "МОВА"             };  
 } Mn;
 
 
@@ -29,7 +32,7 @@ static const struct {
   vt - тип переменной
   nm - тип узла
 */
-inline std::vector<menu_alias::o> MENU_Factory(/*CPROCESS& rProcess,*/ CEEPSettings& rSet/*, CRTC& rRTC*/ ) {
+inline std::vector<menu_alias::o> MENU_Factory(CEEPSettings& rSet) {
                                                    
   auto& set = rSet.getSettings();
   
@@ -40,7 +43,11 @@ inline std::vector<menu_alias::o> MENU_Factory(/*CPROCESS& rProcess,*/ CEEPSetti
   enum Precision : unsigned char { p0, p1, p2, p3, p4 };        // количество знаков после запятой p4->0.0001
  
   std::vector<o> MENU = {
-  o(Mn.TESTS[l],{}),
+  o(Mn.TESTS[l],{
+    o(Mn.BRIDGE[l],{}),
+    o(Mn.TESTS_S[l],{}),
+    o(Mn.TESTS_M[l],{}),
+  }),
   o(Mn.INFO[l],{
       o("Description:", {}, static_cast<void*>(const_cast<char*>(BuildInfo::Description)), "", 1, p0,vt::text, nm::In1V),      
       o("Commit Date:", {}, static_cast<void*>(const_cast<char*>(BuildInfo::CommitDate)),  "", 1, p0,vt::text, nm::In1V),

@@ -2,8 +2,8 @@
 
 namespace bg {
   // Биты физических связей GPIO 
-  static constexpr unsigned int SUM1 = 0x02;              // Port1:2 PWM0:1
-  static constexpr unsigned int SUM2 = 0x03;              // Port1:3 PWM0:2
+  static constexpr unsigned int SUM0 = 0x03;              // Port1:3 PWM0:2
+  static constexpr unsigned int SUM1 = 0x05;              // Port1:5 PWM0:3
   static constexpr unsigned int FIRST_PULS_PORT = 16;               // 1-й импульс в порту
   static constexpr unsigned int OFF_PULSES = 0x3F<<FIRST_PULS_PORT; // Все импульсы управления
 }

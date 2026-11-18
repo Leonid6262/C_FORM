@@ -3,9 +3,7 @@
 #include "menu_factory.hpp"
 #include "pause_us.hpp"
 
-
-CMenuNavigation::CMenuNavigation(CTerminalUartDriver& uartDrv, CEEPSettings& rSet) :  
-  uartDrv(uartDrv) /*rProcess(rProcess)*/ {  
+CMenuNavigation::CMenuNavigation(CTerminalUartDriver& uartDrv, CEEPSettings& rSet, CC_PULSES& rCpulses) : uartDrv(uartDrv) {  
   
   // очистка экрана
   unsigned char clr_data[] = {"                \r\n"};
@@ -29,12 +27,13 @@ CMenuNavigation::CMenuNavigation(CTerminalUartDriver& uartDrv, CEEPSettings& rSe
   Pause_us(3000000);
   
   // Создание дерева узлов меню
-  MENU = MENU_Factory(CEEPSettings::getInstance());  
+  MENU = MENU_Factory(rSet);  
   currentList = &MENU;
   render_menu();
   
-  //handleEnter(); // Переход в Индикацию
-  first_render();
+  handleEnter(); 
+  handleEscape();
+
 }
 
 // Конструктор узла
@@ -144,9 +143,6 @@ void CMenuNavigation::render_node(ETitleType title_type) {
   }
 }
 
-void CMenuNavigation::set_pTerminal(CTerminalManager* pTerminal_manager){
-  this->pTerminal_manager = pTerminal_manager;
-}
 
 void CMenuNavigation::first_render(){
   render_menu();

@@ -2194,6 +2194,9 @@
             <name>$PROJ_DIR$\SRC\bool_name.hpp</name>
         </file>
         <file>
+            <name>$PROJ_DIR$\SRC\c_pulses.cpp</name>
+        </file>
+        <file>
             <name>$PROJ_DIR$\SRC\crc16.hpp</name>
         </file>
         <file>

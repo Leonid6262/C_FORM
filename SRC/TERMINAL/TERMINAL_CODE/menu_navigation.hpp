@@ -8,15 +8,13 @@
 #include "settings_eep.hpp"
 #include "bool_name.hpp"
 #include "key_kodes.hpp"
-
-class CTerminalManager;
+#include "c_pulses.hpp"
 
 class CMenuNavigation {
 public:
-  CMenuNavigation(CTerminalUartDriver&, CEEPSettings&);
+  CMenuNavigation(CTerminalUartDriver&, CEEPSettings&, CC_PULSES&);
 
   void get_key(bool only_ctr_enter = false);
-  void set_pTerminal(CTerminalManager*);
   void first_render();
   
   unsigned int prev_TC0;
@@ -79,7 +77,6 @@ public:
   
 private:
   CTerminalUartDriver& uartDrv;
-  CTerminalManager* pTerminal_manager;
   
   enum class ELED { 
     LED_GREEN  = 0x02, 

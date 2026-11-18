@@ -13,17 +13,17 @@ void CFactory::Peripherals_init() {
 
 StatusRet CFactory::load_settings()   { return ESET::getInstance().loadSettings(); }        // Загрузка уставок
 
-CMenuNavigation CFactory::createMN() {                                                      // Пультовый терминал
+CMenuNavigation CFactory::createMN(CC_PULSES& cpulses) {                                    // Пультовый терминал
   auto& udrv = CTerminalUartDriver::getInstance();                                          // Конфигурация и инициализация UART-0 
   udrv.init(CSET_UART::configure(EUART::UART_0, ESET::getInstance()), UART0_IRQn);  
-  return CMenuNavigation(udrv, ESET::getInstance());
+  return CMenuNavigation(udrv, ESET::getInstance(), cpulses);
 }
 extern "C" void UART0_IRQHandler(void) { CTerminalUartDriver::getInstance().irq_handler(); }  // Вызов обработчика UART-0
 
-void CFactory::start_SIFU(){ 
+CC_PULSES CFactory::createCPulses(){  
   static CSIFU sifu;  
   CProxyHandlerTIMER::getInstance().set_pointers(&sifu);
-  sifu.init_and_start();
+  return CC_PULSES(sifu);
 }
 
 // Контроль загрузки. При ошибке КС требуется зпись дефолтных уставок 
