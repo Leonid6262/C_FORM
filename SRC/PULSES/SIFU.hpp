@@ -8,9 +8,11 @@ class CSIFU {
  public:
   CSIFU();
 
-  void forward_bridge_pulses_On();  // Подать импульсы на форсировочный мост
-  void back_bridge_pulses_On();     // Подать импульсы на основной мост
-  void all_bridge_pulses_Off();     // Снять импульсы с обоих мостов   
+  void forward_F1_bridge_pulses_On();   // Подать импульсы на мост вперёд
+  void forward_F2_bridge_pulses_On();   // Подать импульсы на мост вперёд
+  void back_B1_bridge_pulses_On();      // Подать импульсы на мост назад
+  void back_B2_bridge_pulses_On();      // Подать импульсы на мост назад
+  void all_bridge_pulses_Off();         // Снять импульсы с обоих мостов   
 
   void init_and_start(unsigned short, unsigned short, unsigned short);  // Инициализация
   void rising_puls();     // Фронт импульса
@@ -34,20 +36,56 @@ private:
   unsigned short pwm_puls_pause;
   unsigned short puls_width;
   
-  static constexpr unsigned int pulsesAllP[] = { 
+  static constexpr unsigned int pulsesAll_U[] = { 
     0x00, 
-    0x21 << bg::FIRST_PULS_PORT, 
-    0x03 << bg::FIRST_PULS_PORT, 
-    0x06 << bg::FIRST_PULS_PORT, 
-    0x0C << bg::FIRST_PULS_PORT, 
-    0x18 << bg::FIRST_PULS_PORT,
-    0x30 << bg::FIRST_PULS_PORT 
+    0x21 << bg::FIRST_PULS_PORT_U, 
+    0x03 << bg::FIRST_PULS_PORT_U, 
+    0x06 << bg::FIRST_PULS_PORT_U, 
+    0x0C << bg::FIRST_PULS_PORT_U, 
+    0x18 << bg::FIRST_PULS_PORT_U,
+    0x30 << bg::FIRST_PULS_PORT_U 
   }; 
-  
+  static constexpr unsigned int pulsesAll_V[] = { 
+    0x00, 
+    0x21 << bg::FIRST_PULS_PORT_V, 
+    0x03 << bg::FIRST_PULS_PORT_V, 
+    0x06 << bg::FIRST_PULS_PORT_V, 
+    0x0C << bg::FIRST_PULS_PORT_V, 
+    0x18 << bg::FIRST_PULS_PORT_V,
+    0x30 << bg::FIRST_PULS_PORT_V 
+  }; 
 
+  inline void StartForwardBridgeMC1pwm() { //SUM3, Channel_1, P1:25
+    LPC_MCPWM->LIM1 = (pwm_puls_width + pwm_puls_pause) * 60;
+    LPC_MCPWM->MAT1 = pwm_puls_pause * 60;
+    
+    MCPWM_Stop(LPC_MCPWM, DISABLE, ENABLE , DISABLE);   
+    
+    LPC_MCPWM->TC1 = (pwm_puls_width * 60) - 60;   
+    
+    MCPWM_Start(LPC_MCPWM, DISABLE, ENABLE, DISABLE  );   
+    
+    LPC_IOCON->P1_25 = 4;     
+  }
+  
+  inline void StartForwardBridgeMC2pwm() { //SUM4, Channel_2, P1:28
+    LPC_MCPWM->LIM2 = (pwm_puls_width + pwm_puls_pause) * 60;
+    LPC_MCPWM->MAT2 = pwm_puls_pause * 60;
+    
+    MCPWM_Stop(LPC_MCPWM, DISABLE, DISABLE , ENABLE);
+    
+    LPC_MCPWM->TC2 = (pwm_puls_width * 60) - 60;
+    
+    MCPWM_Start(LPC_MCPWM, DISABLE, DISABLE, ENABLE  );
+    
+    LPC_IOCON->P1_28 = 4;
+    
+  }
+  
+  
   inline void StartForwardBridgePWM0() { //SUM0, PWM0:2, P1:3
     
-    P::G3->CLR = pulsesAllP[((N_Pulse - 1) % s_const.N_PULSES) + 1];
+    P::G3->CLR = pulsesAll_U[((N_Pulse - 1) % s_const.N_PULSES) + 1];
 
     P::SC->PCONP |= CLKPWR_PCONP_PCPWM0;
     
@@ -63,15 +101,15 @@ private:
     P::PULS_PWM->TC  = LPC_PWM0->MR0; // Вручную ставим счетчик в значение финиша
     
     // Настройка вывода
-    P::IOCON->P1_3 = IOCON_P_PWM; // P1_3 -> PWM
-    
+    P::IOCON->P1_3 = IOCON_P_PWM; // P1_3 -> PWM   
     P::PULS_PWM->TCR = COUNTER_START; // Запуск
 
   }
   
+
   inline void StartBackBridgePWM0() { //SUM1, PWM0:3, P1:5
     
-    P::G3->CLR =  pulsesAllP[((N_Pulse - 1) % s_const.N_PULSES) + 1];
+    P::G3->CLR =  pulsesAll_U[((N_Pulse - 1) % s_const.N_PULSES) + 1];
     
     P::SC->PCONP |= CLKPWR_PCONP_PCPWM0; 
     
@@ -84,13 +122,15 @@ private:
     // Важно
     P::PULS_PWM->TCR = COUNTER_RESET; // Обнулили TC и PR
     P::PULS_PWM->TC  = LPC_PWM0->MR0; // Вручную ставим счетчик в значение финиша
-    // ----
+    // Настройка вывода
     P::IOCON->P1_5 = IOCON_P_PWM; // P1_5 -> PWM
     P::PULS_PWM->TCR = COUNTER_START; // Запускаем
   }
     
-  bool forward_bridge = false;
-  bool back_bridge = false;
+  bool forward_bridge_F1 = false;
+  bool back_bridge_B1 = false;
+  bool forward_bridge_F2 = false;
+  bool back_bridge_B2 = false;
   signed int RISING_MR0;
   
   enum class EOperating_mode { NO_SYNC, RESYNC, NORMAL, PHASING };

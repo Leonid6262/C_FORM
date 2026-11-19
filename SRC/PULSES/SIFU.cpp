@@ -6,10 +6,11 @@ void CSIFU::rising_puls() {
   // Текущий номер импульса (1...6)
   N_Pulse = (N_Pulse % s_const.N_PULSES) + 1;  
   
-  // Фронт ИУ рабочего моста
-  if (forward_bridge) { StartForwardBridgePWM0(); }
-  // Фронт ИУ  форсировочного моста
-  else if (back_bridge) { StartBackBridgePWM0(); }
+  // Фронт ИУ
+  if      (forward_bridge_F1)   { StartForwardBridgePWM0();     }
+  else if (back_bridge_B1)      { StartBackBridgePWM0();        }
+  else if (forward_bridge_F2)   { StartForwardBridgeMC1pwm();   }
+  else if (back_bridge_B2)      { StartForwardBridgeMC2pwm();   }
   
   // Задание момента выключения ИУ
   RISING_MR0 = static_cast<signed int>(LPC_TIM3->MR0);
@@ -37,24 +38,53 @@ void CSIFU::faling_puls() {
   P::G1->CLR = 1UL << bg::SUM0; 
   P::IOCON->P1_5 = IOCON_P_PORT;  // P1_5 -> Port
   P::G1->CLR = 1UL << bg::SUM1;
-  P::G3->SET = bg::OFF_PULSES;       
+  
+  P::G3->SET = bg::OFF_PULSES_U; 
+  P::G3->SET = bg::OFF_PULSES_V; 
+  
   P::SC->PCONP &= ~CLKPWR_PCONP_PCPWM0; // Выкл. PWM
+  
+  MCPWM_Stop(LPC_MCPWM, DISABLE, ENABLE, ENABLE);  
+  LPC_IOCON->P1_25 = IOCON_P_PORT;
+  P::G1->CLR = 1UL << bg::SUM3; 
+  LPC_IOCON->P1_28 = IOCON_P_PORT;
+  P::G1->CLR = 1UL << bg::SUM4; 
   
 }
 
-void CSIFU::forward_bridge_pulses_On() {
-  forward_bridge = true;
-  back_bridge = false;
+void CSIFU::forward_F1_bridge_pulses_On() {
+  forward_bridge_F1 = true;
+  back_bridge_B1 = false;
+  forward_bridge_F2 = false;
+  back_bridge_B2 = false;
 }
 
-void CSIFU::back_bridge_pulses_On() {
-  back_bridge = true;
-  forward_bridge = false;
+void CSIFU::forward_F2_bridge_pulses_On() {
+  forward_bridge_F2 = true;
+  back_bridge_B2 = false;
+  forward_bridge_F1 = false;
+  back_bridge_B1 = false;
+}
+
+void CSIFU::back_B1_bridge_pulses_On() {
+  back_bridge_B1 = true;
+  forward_bridge_F1 = false;
+  back_bridge_B2 = false;
+  forward_bridge_F2 = false;
+}
+
+void CSIFU::back_B2_bridge_pulses_On() {
+  back_bridge_B2 = true;
+  forward_bridge_F2 = false;
+  back_bridge_B1 = false;
+  forward_bridge_F1 = false;
 }
 
 void CSIFU::all_bridge_pulses_Off() {
-  forward_bridge = false;
-  back_bridge = false;
+  forward_bridge_F1 = false;
+  back_bridge_B1 = false;
+  forward_bridge_F2 = false;
+  back_bridge_B2 = false;
 }
 
 void CSIFU::set_pwm_puls_width(unsigned short pwm_puls_width){ 

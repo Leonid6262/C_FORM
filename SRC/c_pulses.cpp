@@ -4,21 +4,21 @@ CC_PULSES::CC_PULSES(CSIFU& sifu) : sifu(sifu){
   sifu.init_and_start(p_config1[0], p_config1[1], p_config1[2]);
 }
 
-void CC_PULSES::start(unsigned short s_n_bridge){
+void CC_PULSES::start(unsigned short bridge){
   test_work = true;
-  n_cur_bridge = s_n_bridge;
-  switch (s_n_bridge){
+  n_cur_bridge = bridge;
+  switch (bridge){
   case EN_Bridge::F_1:
-    sifu.forward_bridge_pulses_On();    
+    sifu.forward_F1_bridge_pulses_On();     
     break; 
   case EN_Bridge::B_1:
-    sifu.back_bridge_pulses_On();
+    sifu.back_B1_bridge_pulses_On();
     break;
   case EN_Bridge::F_2:
-
+    sifu.forward_F2_bridge_pulses_On(); 
     break;
   case EN_Bridge::B_2:
-    
+    sifu.back_B2_bridge_pulses_On();
     break;
   }
 }

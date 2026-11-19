@@ -11,10 +11,6 @@ CMenuNavigation::CMenuNavigation(CTerminalUartDriver& uartDrv, CEEPSettings& rSe
   uartDrv.sendBuffer(clr_data, sizeof(clr_data));
   uartDrv.sendBuffer(clr_data, sizeof(clr_data));
 
-  // выключение светодиода
-  unsigned char led_off[] = {static_cast<unsigned char>(ELED::LED_OFF), '\r'};
-  uartDrv.sendBuffer(led_off, sizeof(led_off));
-
   listIndex = 0;
   screenPosition = 0;
   cursorLine = 0;
@@ -24,16 +20,20 @@ CMenuNavigation::CMenuNavigation(CTerminalUartDriver& uartDrv, CEEPSettings& rSe
   d.show_delta = false;
   d.delta_timer_ms = 0;
   
-  Pause_us(3000000);
+  Pause_us(5000000);
   
   // Создание дерева узлов меню
-  MENU = MENU_Factory(rSet);  
+  MENU = MENU_Factory(rSet, rCpulses);  
   currentList = &MENU;
   render_menu();
   
   handleEnter(); 
   handleEscape();
-
+  
+  // выключение светодиода
+  unsigned char led_off[] = {static_cast<unsigned char>(ELED::LED_OFF), '\r'};
+  uartDrv.sendBuffer(led_off, sizeof(led_off));
+  
 }
 
 // Конструктор узла

@@ -2,6 +2,7 @@
 #include "LPC407x_8x_177x_8x.h"
 #include "lpc177x_8x_clkpwr.h"
 #include "ControlBits.hpp"
+#include "lpc177x_8x_mcpwm.h"
 
 namespace P { 
   constexpr LPC_GPIO_TypeDef* G0 = LPC_GPIO0;
@@ -47,7 +48,9 @@ public:
     // Дискретные выходы
     P::G3->CLR = 0xFFFFFFFF;
     P::G3->SET = 0x3F3F0000;   // V6...V1, U6...U1
-    P::G3->DIR = 0x3F3F0000;    
+    P::G3->DIR = 0x3F3F0000;  
+    
+    P::G1->CLR = 0xFFFFFFFF;
   }
     
   void powerON() {
@@ -70,6 +73,26 @@ public:
     P::TIM2->PR = 60 - 1;  // 1 МГц
     P::TIM3->PR = 60 - 1;  // 1 МГц   
     P::SYST->TCR |= 0x1;   // Включение системного таймера (TIM0)
+  }
+  
+  void initMCpwm() {
+    MCPWM_Init(LPC_MCPWM);
+    LPC_MCPWM->CON_CLR = 0xffffffff;
+    
+    MCPWM_CHANNEL_CFG_Type ch_setup;
+    
+    ch_setup.channelType = MCPWM_CHANNEL_EDGE_MODE;
+    ch_setup.channelDeadtimeEnable = DISABLE;
+    ch_setup.channelDeadtimeValue = 0;
+    ch_setup.channelUpdateEnable = ENABLE;
+    ch_setup.channelTimercounterValue = 0;
+    ch_setup.channelPulsewidthValue = 0;
+    ch_setup.channelPeriodValue = 0;  
+    ch_setup.channelClkValue  = 60;  
+    ch_setup.channelPolarity = MCPWM_CHANNEL_PASSIVE_LO;
+    
+    MCPWM_ConfigChannel(LPC_MCPWM, MCPWM_CHANNEL_1, &ch_setup);
+    MCPWM_ConfigChannel(LPC_MCPWM, MCPWM_CHANNEL_2, &ch_setup);
   }
   
 };

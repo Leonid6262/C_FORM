@@ -9,6 +9,7 @@ void CFactory::Peripherals_init() {
     cpi.powerON();
     cpi.initIOCON();
     cpi.initTimers();
+    cpi.initMCpwm();
 }
 
 StatusRet CFactory::load_settings()   { return ESET::getInstance().loadSettings(); }        // Загрузка уставок
