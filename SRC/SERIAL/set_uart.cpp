@@ -1,6 +1,6 @@
 #include "set_uart.hpp"
 
-LPC_UART_TypeDef* CSET_UART::configure(EUartInstance UN, CEEPSettings& rSet) { 
+LPC_UART_TypeDef* CSET_UART::configure(EUartInstance UN/*, CEEPSettings& rSet*/) { 
   LPC_UART_TypeDef* UART = nullptr;
 
   switch (UN) {

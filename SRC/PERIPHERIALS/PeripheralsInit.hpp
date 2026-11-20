@@ -13,31 +13,11 @@ namespace P {
   constexpr LPC_GPIO_TypeDef* G5 = LPC_GPIO5;
   
   constexpr LPC_TIM_TypeDef* SYST = LPC_TIM0;
-  constexpr LPC_TIM_TypeDef* TIM1 = LPC_TIM1;
-  constexpr LPC_TIM_TypeDef* TIM2 = LPC_TIM2;
-  constexpr LPC_TIM_TypeDef* TIM3 = LPC_TIM3;
-  
-  constexpr LPC_UART_TypeDef* UART0 = LPC_UART0;
-  constexpr LPC_UART_TypeDef* UART2 = LPC_UART2;
-  
-  constexpr LPC_SSP_TypeDef* SPI1 = LPC_SSP1;
-  
-  constexpr LPC_GPDMA_TypeDef*  GPDMA = LPC_GPDMA;
-    
-  constexpr LPC_IOCON_TypeDef* IOCON = LPC_IOCON; 
-  
-  constexpr LPC_SC_TypeDef* SC = LPC_SC;           
-  
-  constexpr LPC_EMC_TypeDef* EMC = LPC_EMC;        
-
-  constexpr LPC_PWM_TypeDef* PWM_DAC = LPC_PWM1;  
-  
-  constexpr LPC_RTC_TypeDef* RTC = LPC_RTC;
-  
-  constexpr LPC_EEPROM_TypeDef* EEPROM = LPC_EEPROM;
-  
+  constexpr LPC_TIM_TypeDef* TIM3 = LPC_TIM3;  
+  constexpr LPC_UART_TypeDef* UART0 = LPC_UART0;    
+  constexpr LPC_IOCON_TypeDef* IOCON = LPC_IOCON;   
+  constexpr LPC_SC_TypeDef* SC = LPC_SC;                
   constexpr LPC_PWM_TypeDef* PULS_PWM = LPC_PWM0;  // PWM ИУ
-
 }
 
 class CPERIPHERIALS_INIT {
@@ -49,16 +29,13 @@ public:
     P::G3->CLR = 0xFFFFFFFF;
     P::G3->SET = 0x3F3F0000;   // V6...V1, U6...U1
     P::G3->DIR = 0x3F3F0000;  
-    
     P::G1->CLR = 0xFFFFFFFF;
+    P::G1->DIR = 0x12000028;  // SUM4,SUM3,SUM1,SUM0
   }
     
   void powerON() {
     P::SC->PCONP |= CLKPWR_PCONP_PCTIM0;
-    P::SC->PCONP |= CLKPWR_PCONP_PCTIM1;
-    P::SC->PCONP |= CLKPWR_PCONP_PCTIM2;
-    P::SC->PCONP |= CLKPWR_PCONP_PCTIM3;    
-      
+    P::SC->PCONP |= CLKPWR_PCONP_PCTIM3;          
     P::SC->PCONP |= CLKPWR_PCONP_PCUART0;      
   }
   
@@ -69,12 +46,11 @@ public:
   
   void initTimers() {     
     P::SYST->PR =  6 - 1;  // 10 МГц, 1 тик = 0.1 мкс
-    P::TIM1->PR = 60 - 1;  // 1 МГц, 1 тик = 1.0 мкс
-    P::TIM2->PR = 60 - 1;  // 1 МГц
     P::TIM3->PR = 60 - 1;  // 1 МГц   
     P::SYST->TCR |= 0x1;   // Включение системного таймера (TIM0)
   }
-  
+
+  // Инициализация PWM MC
   void initMCpwm() {
     MCPWM_Init(LPC_MCPWM);
     LPC_MCPWM->CON_CLR = 0xffffffff;
@@ -99,3 +75,5 @@ public:
 
 // Системный таймер
 class SysT { public: inline static unsigned int TC() { return P::SYST->TC; } };
+  
+

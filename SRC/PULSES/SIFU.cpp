@@ -3,18 +3,44 @@
 
 void CSIFU::rising_puls() {
   
-  // Текущий номер импульса (1...6)
-  N_Pulse = (N_Pulse % s_const.N_PULSES) + 1;  
   
-  // Фронт ИУ
-  if      (forward_bridge_F1)   { StartForwardBridgePWM0();     }
-  else if (back_bridge_B1)      { StartBackBridgePWM0();        }
-  else if (forward_bridge_F2)   { StartForwardBridgeMC1pwm();   }
-  else if (back_bridge_B2)      { StartForwardBridgeMC2pwm();   }
-  
-  // Задание момента выключения ИУ
-  RISING_MR0 = static_cast<signed int>(LPC_TIM3->MR0);
-  LPC_TIM3->MR1 = static_cast<unsigned int>(RISING_MR0 + puls_width);
+  if(FORS){ 
+    
+    switch (puls_phase) {
+    case PulsPhase::RISING:
+      puls_phase = PulsPhase::U_FORS; 
+      // Текущий номер импульса (1...6)
+      N_Pulse = (N_Pulse % s_const.N_PULSES) + 1;
+      if(forward_bridge_F1) { 
+        StartForwardBridgePWM0();  
+        P::IOCON->P1_5 = IOCON_P_PORT;  // P1_3 -> Port
+        P::G1->SET = 1UL << bg::SUM1; 
+      }
+      // Задание момента выключения ИУ
+      RISING_MR0 = static_cast<signed int>(LPC_TIM3->MR0);
+      LPC_TIM3->MR1 = static_cast<unsigned int>(RISING_MR0 + puls_width);     
+      // Следующий заход через 50мкс
+      LPC_TIM3->MR0 = static_cast<unsigned int>(RISING_MR0 + 50);
+      return;
+    case PulsPhase::U_FORS:
+    default: 
+      P::IOCON->P1_5 = IOCON_P_PORT;  // P1_3 -> Port
+      P::G1->CLR = 1UL << bg::SUM1; 
+      puls_phase = PulsPhase::RISING;
+    }
+    
+  }else{
+    // Текущий номер импульса (1...6)
+    N_Pulse = (N_Pulse % s_const.N_PULSES) + 1;      
+    // Фронт ИУ
+    if      (forward_bridge_F1)           { StartForwardBridgePWM0();   }
+    else if (back_bridge_B1)              { StartBackBridgePWM0();      }
+    else if (forward_bridge_F2)           { StartForwardBridgeMC1pwm(); }
+    else if (back_bridge_B2)              { StartForwardBridgeMC2pwm(); }    
+    // Задание момента выключения ИУ
+    RISING_MR0 = static_cast<signed int>(LPC_TIM3->MR0);    
+    LPC_TIM3->MR1 = static_cast<unsigned int>(RISING_MR0 + puls_width);    
+  }
   
   switch (Operating_mode) {   
     // ---СИФУ не синхронизировано, ИУ следуют через 60 градусов--- 
@@ -52,7 +78,8 @@ void CSIFU::faling_puls() {
   
 }
 
-void CSIFU::forward_F1_bridge_pulses_On() {
+void CSIFU::forward_F1_bridge_pulses_On(bool FORS) {
+  this->FORS = FORS;
   forward_bridge_F1 = true;
   back_bridge_B1 = false;
   forward_bridge_F2 = false;
@@ -60,6 +87,7 @@ void CSIFU::forward_F1_bridge_pulses_On() {
 }
 
 void CSIFU::forward_F2_bridge_pulses_On() {
+  FORS = false;
   forward_bridge_F2 = true;
   back_bridge_B2 = false;
   forward_bridge_F1 = false;
@@ -67,6 +95,7 @@ void CSIFU::forward_F2_bridge_pulses_On() {
 }
 
 void CSIFU::back_B1_bridge_pulses_On() {
+  FORS = false;
   back_bridge_B1 = true;
   forward_bridge_F1 = false;
   back_bridge_B2 = false;
@@ -74,6 +103,7 @@ void CSIFU::back_B1_bridge_pulses_On() {
 }
 
 void CSIFU::back_B2_bridge_pulses_On() {
+  FORS = false;
   back_bridge_B2 = true;
   forward_bridge_F2 = false;
   back_bridge_B1 = false;
@@ -81,6 +111,7 @@ void CSIFU::back_B2_bridge_pulses_On() {
 }
 
 void CSIFU::all_bridge_pulses_Off() {
+  FORS = false;
   forward_bridge_F1 = false;
   back_bridge_B1 = false;
   forward_bridge_F2 = false;

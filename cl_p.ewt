@@ -2925,12 +2925,6 @@
         <file>
             <name>$PROJ_DIR$\SRC\pause_us.hpp</name>
         </file>
-        <file>
-            <name>$PROJ_DIR$\SRC\settings_eep.cpp</name>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\SRC\settings_eep.hpp</name>
-        </file>
     </group>
     <file>
         <name>$PROJ_DIR$\lpc\MemoryMap.icf</name>

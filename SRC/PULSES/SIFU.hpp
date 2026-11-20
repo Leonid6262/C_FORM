@@ -8,11 +8,11 @@ class CSIFU {
  public:
   CSIFU();
 
-  void forward_F1_bridge_pulses_On();   // Подать импульсы на мост вперёд
-  void forward_F2_bridge_pulses_On();   // Подать импульсы на мост вперёд
-  void back_B1_bridge_pulses_On();      // Подать импульсы на мост назад
-  void back_B2_bridge_pulses_On();      // Подать импульсы на мост назад
-  void all_bridge_pulses_Off();         // Снять импульсы с обоих мостов   
+  void forward_F1_bridge_pulses_On(bool);       // Подать импульсы на мост вперёд
+  void forward_F2_bridge_pulses_On();           // Подать импульсы на мост вперёд
+  void back_B1_bridge_pulses_On();              // Подать импульсы на мост назад
+  void back_B2_bridge_pulses_On();              // Подать импульсы на мост назад
+  void all_bridge_pulses_Off();                 // Снять импульсы с обоих мостов   
 
   void init_and_start(unsigned short, unsigned short, unsigned short);  // Инициализация
   void rising_puls();     // Фронт импульса
@@ -128,6 +128,7 @@ private:
   }
     
   bool forward_bridge_F1 = false;
+  bool FORS = false;
   bool back_bridge_B1 = false;
   bool forward_bridge_F2 = false;
   bool back_bridge_B2 = false;
@@ -135,6 +136,7 @@ private:
   
   enum class EOperating_mode { NO_SYNC, RESYNC, NORMAL, PHASING };
   EOperating_mode Operating_mode = EOperating_mode::NO_SYNC;  // Текущий режим работы СИФУ
+  PulsPhase puls_phase = PulsPhase::RISING;
 
   // -- Аппаратные константы ----------------------------------------------------------------------
 

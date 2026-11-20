@@ -3,7 +3,7 @@
 #include "menu_factory.hpp"
 #include "pause_us.hpp"
 
-CMenuNavigation::CMenuNavigation(CTerminalUartDriver& uartDrv, CEEPSettings& rSet, CC_PULSES& rCpulses) : uartDrv(uartDrv) {  
+CMenuNavigation::CMenuNavigation(CTerminalUartDriver& uartDrv, CC_PULSES& rCpulses) : uartDrv(uartDrv) {  
   
   // очистка экрана
   unsigned char clr_data[] = {"                \r\n"};
@@ -23,7 +23,7 @@ CMenuNavigation::CMenuNavigation(CTerminalUartDriver& uartDrv, CEEPSettings& rSe
   Pause_us(5000000);
   
   // Создание дерева узлов меню
-  MENU = MENU_Factory(rSet, rCpulses);  
+  MENU = MENU_Factory(/*rSet,*/ rCpulses);  
   currentList = &MENU;
   render_menu();
   
@@ -181,19 +181,19 @@ void CMenuNavigation::render_1var(ETitleType title_type) {
     std::string title_cp1251 = StringUtils::utf8_to_cp1251(node.title);  // UTF-8 -> CP1251
     //std::string title = StringUtils::padRight(title_cp1251, (disp_l - node.unit.size())) + node.unit + "\r\n";
     unsigned short  unitLen = node.unit ? strlen(node.unit) : 0; 
-    std::string title = StringUtils::padRight(title_cp1251, (G_CONST::disp_l - unitLen));
+    std::string title = StringUtils::padRight(title_cp1251, (disp_l - unitLen));
     if (unitLen > 0) { title += node.unit; } 
     title += "\r\n";
     uartDrv.sendBuffer(reinterpret_cast<const unsigned char*>(title.c_str()), title.size());
   }
   // нижняя строка — значение переменной
-  char buf[G_CONST::disp_l + 1];
+  char buf[disp_l + 1];
   formatValue(node, buf, sizeof(buf));  // вспомогательная функция форматирования
   std::string value(buf);
   if (start_e_data.edit_mode) {
     value += "<";
     // Добавляем справа значение текущей дельты 
-    char deltaBuf[G_CONST::disp_l >> 1]; 
+    char deltaBuf[disp_l >> 1]; 
     switch (start_e_data.var_type) { 
     case EVarType::sshort: 
     case EVarType::ushort: 
@@ -208,9 +208,9 @@ void CMenuNavigation::render_1var(ETitleType title_type) {
     } // Выравнивание: значение слева, дельта справа 
     std::string delta(deltaBuf); 
     int totalLen = value.size() + delta.size(); 
-    if (totalLen < G_CONST::disp_l) { 
+    if (totalLen < disp_l) { 
       // добавляем пробелы между значением и дельтой 
-      value += std::string(G_CONST::disp_l - totalLen, ' '); 
+      value += std::string(disp_l - totalLen, ' '); 
     } 
     value += delta;
   }
@@ -252,7 +252,7 @@ void CMenuNavigation::render_2var(ETitleType title_type) {
     uartDrv.sendBuffer(reinterpret_cast<const unsigned char*>(line.c_str()), line.size());
   }
   // нижняя строка — значения переменных
-  char buf1[G_CONST::disp_l >> 1], buf2[G_CONST::disp_l >> 1];
+  char buf1[disp_l >> 1], buf2[disp_l >> 1]; 
   formatValue(node1, buf1, sizeof(buf1));  // вспомогательная функция форматирования
   formatValue(node2, buf2, sizeof(buf2));
   
@@ -264,7 +264,7 @@ void CMenuNavigation::render_2var(ETitleType title_type) {
   if (start_e_data.edit_mode) { 
     if (d.show_delta) { 
       // формируем строку дельты 
-      char deltaBuf[G_CONST::disp_l]; 
+      char deltaBuf[disp_l]; 
       switch (start_e_data.var_type) { 
       case EVarType::sshort: 
       case EVarType::ushort: 
@@ -278,8 +278,8 @@ void CMenuNavigation::render_2var(ETitleType title_type) {
       } 
       std::string delta(deltaBuf); // строка = value1 + пробелы + delta справа 
       std::string line = value1; int totalLen = value1.size() + delta.size(); 
-      if (totalLen < G_CONST::disp_l) { 
-        line += std::string(G_CONST::disp_l - totalLen, ' '); 
+      if (totalLen < disp_l) { 
+        line += std::string(disp_l - totalLen, ' '); 
       } 
       line += delta; line += "\r"; 
       uartDrv.sendBuffer(reinterpret_cast<const unsigned char*>(line.c_str()), line.size()); return; 
@@ -602,17 +602,10 @@ void CMenuNavigation::edit_delta(float mul) {
 
 // Обработка Fn+ENTER (запись уставок в EEPROM)
 void CMenuNavigation::save_settings_PT() {
-  unsigned char led_green[] = {static_cast<unsigned char>(ELED::LED_GREEN), '\r'};
-  uartDrv.sendBuffer(led_green, sizeof(led_green));
-  CEEPSettings::getInstance().saveSettings();
-  Pause_us(200000);
-  unsigned char led_off[] = {static_cast<unsigned char>(ELED::LED_OFF), '\r'};
-  uartDrv.sendBuffer(led_off, sizeof(led_off));
+
 }
 void CMenuNavigation::save_settings_PC() {
-  CEEPSettings::getInstance().saveSettings();
-  unsigned char answer[] = "\r\nSettings saved\r\n";
-  uartDrv.sendBuffer(answer, sizeof(answer));
+
 }
 
 // Вход в режим редактирования

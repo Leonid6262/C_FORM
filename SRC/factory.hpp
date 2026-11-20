@@ -1,7 +1,6 @@
 #pragma once
 
 #include "crc16.hpp"
-#include "settings_eep.hpp"
 #include "set_uart.hpp"
 #include "menu_navigation.hpp"
 #include "PeripheralsInit.hpp"

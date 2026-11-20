@@ -9,7 +9,10 @@ void CC_PULSES::start(unsigned short bridge){
   n_cur_bridge = bridge;
   switch (bridge){
   case EN_Bridge::F_1:
-    sifu.forward_F1_bridge_pulses_On();     
+    sifu.forward_F1_bridge_pulses_On(!with_fors);     
+    break; 
+  case EN_Bridge::F_1F:
+    sifu.forward_F1_bridge_pulses_On(with_fors);     
     break; 
   case EN_Bridge::B_1:
     sifu.back_B1_bridge_pulses_On();
@@ -58,10 +61,11 @@ void CC_PULSES::c_pulses(){
     if((cur_test_config != 3) && test_config3) {test_config3 = false;}
     if((cur_test_config != 4) && test_config4) {test_config4 = false;}
 
-    if((sel_n_bridge != F_1) && (n_cur_bridge == F_1)) {sel_n_bridge = F_1;}
-    if((sel_n_bridge != B_1) && (n_cur_bridge == B_1)) {sel_n_bridge = B_1;}
-    if((sel_n_bridge != F_2) && (n_cur_bridge == F_2)) {sel_n_bridge = F_2;}
-    if((sel_n_bridge != B_2) && (n_cur_bridge == B_2)) {sel_n_bridge = B_2;}
+    if((sel_n_bridge != F_1)  && (n_cur_bridge == F_1))  {sel_n_bridge = F_1; } 
+    if((sel_n_bridge != B_1)  && (n_cur_bridge == B_1))  {sel_n_bridge = B_1; }
+    if((sel_n_bridge != F_2)  && (n_cur_bridge == F_2))  {sel_n_bridge = F_2; }
+    if((sel_n_bridge != B_2)  && (n_cur_bridge == B_2))  {sel_n_bridge = B_2; }
+    if((sel_n_bridge != F_1F) && (n_cur_bridge == F_1F)) {sel_n_bridge = F_1F;}
   }
   if(test_work && !test_config1 && !test_config2 && !test_config3 && !test_config4){
     test_work = false;

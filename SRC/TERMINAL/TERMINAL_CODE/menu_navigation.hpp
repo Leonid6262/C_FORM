@@ -5,14 +5,13 @@
 #include <vector>
 
 #include "terminalUartDriver.hpp"
-#include "settings_eep.hpp"
 #include "bool_name.hpp"
 #include "key_kodes.hpp"
 #include "c_pulses.hpp"
 
 class CMenuNavigation {
 public:
-  CMenuNavigation(CTerminalUartDriver&, CEEPSettings&, CC_PULSES&);
+  CMenuNavigation(CTerminalUartDriver&, CC_PULSES&);
 
   void get_key(bool only_ctr_enter = false);
   void first_render();
@@ -163,4 +162,6 @@ private:
   
   static constexpr unsigned char FirstLine = 0;
   static constexpr unsigned char SecondLine = 1;
+  
+  static constexpr unsigned char disp_l = 16;        // Знакомест ПТ
 };

@@ -3,7 +3,7 @@
 namespace bg {
   // Биты физических связей GPIO 
   static constexpr unsigned int SUM0 = 3;               // Port1:3 PWM0:2
-  static constexpr unsigned int SUM1 = 5;                // Port1:5 PWM0:3
+  static constexpr unsigned int SUM1 = 5;               // Port1:5 PWM0:3
   static constexpr unsigned int SUM3 = 25;              // Port1:25
   static constexpr unsigned int SUM4 = 28;              // Port1:25
   static constexpr unsigned int FIRST_PULS_PORT_U = 16;   // 1-й импульс в порту U-шестёрки

@@ -34,4 +34,6 @@ class CC_PULSES {
   constexpr static unsigned short p_config3[] = {25, 25,  6};
   constexpr static unsigned short p_config4[] = {25, 75, 58};
   
+  static constexpr bool with_fors = true;
+  
 };
