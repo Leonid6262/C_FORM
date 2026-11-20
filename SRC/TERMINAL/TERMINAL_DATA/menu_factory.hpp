@@ -28,10 +28,10 @@ inline std::vector<menu_alias::o> MENU_Factory(CC_PULSES& rCP) {
   o("МОСТ",{
     o("FU BU FV BV FU+f",{}, rCP.getPointerSelNbridge(), "", 1, p0, vt::ushort, nm::Ed1V, 1, 5),}),
   o("ИМПУЛЬСЫ",{
-    o("10-10-6deg", {}, rCP.getPointerTestC1(), "", 1, p0, vt::vbool, nm::Ed1V, 0, 1),
-    o("10-70-60deg",{}, rCP.getPointerTestC2(), "", 1, p0, vt::vbool, nm::Ed1V, 0, 1),
-    o("25-25-6deg", {}, rCP.getPointerTestC3(), "", 1, p0, vt::vbool, nm::Ed1V, 0, 1),
-    o("25-75-6deg", {}, rCP.getPointerTestC4(), "", 1, p0, vt::vbool, nm::Ed1V, 0, 1),}),
+    o("10-10-06deg", {}, rCP.getPointerTestC1(), "", 1, p0, vt::vbool, nm::Ed1V, 0, 1),
+    o("25-25-06deg", {}, rCP.getPointerTestC3(), "", 1, p0, vt::vbool, nm::Ed1V, 0, 1),
+    o("10-70-60deg", {}, rCP.getPointerTestC2(), "", 1, p0, vt::vbool, nm::Ed1V, 0, 1),
+    o("25-75-60deg", {}, rCP.getPointerTestC4(), "", 1, p0, vt::vbool, nm::Ed1V, 0, 1),}),
   };
   return MENU;
 }

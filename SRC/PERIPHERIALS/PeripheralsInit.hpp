@@ -64,7 +64,7 @@ public:
     ch_setup.channelTimercounterValue = 0;
     ch_setup.channelPulsewidthValue = 0;
     ch_setup.channelPeriodValue = 0;  
-    ch_setup.channelClkValue  = 60;  
+    ch_setup.channelClkValue  = 60;  /* (ClkValue = PeripheralClock / 1000000) */
     ch_setup.channelPolarity = MCPWM_CHANNEL_PASSIVE_LO;
     
     MCPWM_ConfigChannel(LPC_MCPWM, MCPWM_CHANNEL_1, &ch_setup);

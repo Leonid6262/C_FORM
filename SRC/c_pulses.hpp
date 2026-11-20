@@ -9,6 +9,7 @@ class CC_PULSES {
   void c_pulses();
   
   inline unsigned short* getPointerSelNbridge() { return &sel_n_bridge; }
+  
   inline bool*  getPointerTestC1()   { return &test_config1; }
   inline bool*  getPointerTestC2()   { return &test_config2; }
   inline bool*  getPointerTestC3()   { return &test_config3; }
@@ -21,11 +22,12 @@ class CC_PULSES {
   bool test_config2 = false;
   bool test_config3 = false;
   bool test_config4 = false;
+  
   unsigned short cur_test_config = 0;
     
   bool test_work = false;
-  unsigned short sel_n_bridge = EN_Bridge::F_1;
-  unsigned short n_cur_bridge = EN_Bridge::F_1;
+  unsigned short sel_n_bridge = EN_Bridge::F_U;
+  unsigned short n_cur_bridge = EN_Bridge::F_U;
      
   void start(unsigned short);
   
@@ -34,6 +36,6 @@ class CC_PULSES {
   constexpr static unsigned short p_config3[] = {25, 25,  6};
   constexpr static unsigned short p_config4[] = {25, 75, 58};
   
-  static constexpr bool with_fors = true;
+  constexpr static bool with_fors = true;
   
 };

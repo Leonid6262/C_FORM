@@ -8,11 +8,11 @@ class CSIFU {
  public:
   CSIFU();
 
-  void forward_F1_bridge_pulses_On(bool);       // Подать импульсы на мост вперёд
-  void forward_F2_bridge_pulses_On();           // Подать импульсы на мост вперёд
-  void back_B1_bridge_pulses_On();              // Подать импульсы на мост назад
-  void back_B2_bridge_pulses_On();              // Подать импульсы на мост назад
-  void all_bridge_pulses_Off();                 // Снять импульсы с обоих мостов   
+  void FU_bridge_pulses_On(bool);       // Подать импульсы на мост вперёд
+  void FV_bridge_pulses_On();           // Подать импульсы на мост вперёд
+  void BU_bridge_pulses_On();           // Подать импульсы на мост назад
+  void BV_bridge_pulses_On();           // Подать импульсы на мост назад
+  void all_bridge_pulses_Off();         // Снять импульсы с обоих мостов   
 
   void init_and_start(unsigned short, unsigned short, unsigned short);  // Инициализация
   void rising_puls();     // Фронт импульса
@@ -25,6 +25,7 @@ class CSIFU {
   // Структура констант
   struct SIFUConst {    
     static constexpr signed short _60gr = (60 * 10000 + 90) / 180;
+    static constexpr signed short t_fors = 50;
     static constexpr unsigned int N_PULSES = 6;
   } s_const;
   
@@ -54,14 +55,16 @@ private:
     0x18 << bg::FIRST_PULS_PORT_V,
     0x30 << bg::FIRST_PULS_PORT_V 
   }; 
-
+  
+  static constexpr unsigned short ClkValue = 60; /* (ClkValue = PeripheralClock / 1000000) */
+  
   inline void StartForwardBridgeMC1pwm() { //SUM3, Channel_1, P1:25
-    LPC_MCPWM->LIM1 = (pwm_puls_width + pwm_puls_pause) * 60;
-    LPC_MCPWM->MAT1 = pwm_puls_pause * 60;
+    LPC_MCPWM->LIM1 = (pwm_puls_width + pwm_puls_pause) * ClkValue; 
+    LPC_MCPWM->MAT1 = pwm_puls_pause * ClkValue;
     
     MCPWM_Stop(LPC_MCPWM, DISABLE, ENABLE , DISABLE);   
     
-    LPC_MCPWM->TC1 = (pwm_puls_width * 60) - 60;   
+    LPC_MCPWM->TC1 = (pwm_puls_width * ClkValue) - ClkValue;   
     
     MCPWM_Start(LPC_MCPWM, DISABLE, ENABLE, DISABLE  );   
     
@@ -69,12 +72,12 @@ private:
   }
   
   inline void StartForwardBridgeMC2pwm() { //SUM4, Channel_2, P1:28
-    LPC_MCPWM->LIM2 = (pwm_puls_width + pwm_puls_pause) * 60;
-    LPC_MCPWM->MAT2 = pwm_puls_pause * 60;
+    LPC_MCPWM->LIM2 = (pwm_puls_width + pwm_puls_pause) * ClkValue; /* (ClkValue = PeripheralClock / 1000000) */
+    LPC_MCPWM->MAT2 = pwm_puls_pause * ClkValue;
     
     MCPWM_Stop(LPC_MCPWM, DISABLE, DISABLE , ENABLE);
     
-    LPC_MCPWM->TC2 = (pwm_puls_width * 60) - 60;
+    LPC_MCPWM->TC2 = (pwm_puls_width * ClkValue) - ClkValue;
     
     MCPWM_Start(LPC_MCPWM, DISABLE, DISABLE, ENABLE  );
     
@@ -104,8 +107,7 @@ private:
     P::IOCON->P1_3 = IOCON_P_PWM; // P1_3 -> PWM   
     P::PULS_PWM->TCR = COUNTER_START; // Запуск
 
-  }
-  
+  } 
 
   inline void StartBackBridgePWM0() { //SUM1, PWM0:3, P1:5
     
@@ -128,7 +130,7 @@ private:
   }
     
   bool forward_bridge_F1 = false;
-  bool FORS = false;
+  bool WITH_FORS = false;
   bool back_bridge_B1 = false;
   bool forward_bridge_F2 = false;
   bool back_bridge_B2 = false;

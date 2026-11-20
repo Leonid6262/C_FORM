@@ -1,6 +1,5 @@
 #pragma once
 
-#include "crc16.hpp"
 #include "set_uart.hpp"
 #include "menu_navigation.hpp"
 #include "PeripheralsInit.hpp"
@@ -10,8 +9,7 @@
 
 class CFactory {
 public:     
-  static void Peripherals_init(); 
-  static StatusRet load_settings();                 
+  static void Peripherals_init();               
   static CMenuNavigation createMN(CC_PULSES&);
   static void control_set(CMenuNavigation&); 
   static CC_PULSES createCPulses(); 

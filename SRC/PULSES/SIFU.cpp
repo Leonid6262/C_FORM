@@ -4,7 +4,7 @@
 void CSIFU::rising_puls() {
   
   
-  if(FORS){ 
+  if(WITH_FORS){ 
     
     switch (puls_phase) {
     case PulsPhase::RISING:
@@ -19,8 +19,8 @@ void CSIFU::rising_puls() {
       // Задание момента выключения ИУ
       RISING_MR0 = static_cast<signed int>(LPC_TIM3->MR0);
       LPC_TIM3->MR1 = static_cast<unsigned int>(RISING_MR0 + puls_width);     
-      // Следующий заход через 50мкс
-      LPC_TIM3->MR0 = static_cast<unsigned int>(RISING_MR0 + 50);
+      // Следующий заход через t_fors
+      LPC_TIM3->MR0 = static_cast<unsigned int>(RISING_MR0 + s_const.t_fors); 
       return;
     case PulsPhase::U_FORS:
     default: 
@@ -41,11 +41,11 @@ void CSIFU::rising_puls() {
     RISING_MR0 = static_cast<signed int>(LPC_TIM3->MR0);    
     LPC_TIM3->MR1 = static_cast<unsigned int>(RISING_MR0 + puls_width);    
   }
-  
+
   switch (Operating_mode) {   
     // ---СИФУ не синхронизировано, ИУ следуют через 60 градусов--- 
   case EOperating_mode::NO_SYNC:
-    LPC_TIM3->MR0 = static_cast<unsigned int>(RISING_MR0 + s_const._60gr);      // Установка следующего значения MR0
+    LPC_TIM3->MR0 = static_cast<unsigned int>(RISING_MR0 + s_const._60gr);      // Установка следующего значения MR0   
     break;    
   case EOperating_mode::NORMAL:
     break;    
@@ -78,32 +78,32 @@ void CSIFU::faling_puls() {
   
 }
 
-void CSIFU::forward_F1_bridge_pulses_On(bool FORS) {
-  this->FORS = FORS;
+void CSIFU::FU_bridge_pulses_On(bool WITH_FORS) {
+  this->WITH_FORS = WITH_FORS;
   forward_bridge_F1 = true;
   back_bridge_B1 = false;
   forward_bridge_F2 = false;
   back_bridge_B2 = false;
 }
 
-void CSIFU::forward_F2_bridge_pulses_On() {
-  FORS = false;
+void CSIFU::FV_bridge_pulses_On() {
+  WITH_FORS = false;
   forward_bridge_F2 = true;
   back_bridge_B2 = false;
   forward_bridge_F1 = false;
   back_bridge_B1 = false;
 }
 
-void CSIFU::back_B1_bridge_pulses_On() {
-  FORS = false;
+void CSIFU::BU_bridge_pulses_On() {
+  WITH_FORS = false;
   back_bridge_B1 = true;
   forward_bridge_F1 = false;
   back_bridge_B2 = false;
   forward_bridge_F2 = false;
 }
 
-void CSIFU::back_B2_bridge_pulses_On() {
-  FORS = false;
+void CSIFU::BV_bridge_pulses_On() {
+  WITH_FORS = false;
   back_bridge_B2 = true;
   forward_bridge_F2 = false;
   back_bridge_B1 = false;
@@ -111,7 +111,7 @@ void CSIFU::back_B2_bridge_pulses_On() {
 }
 
 void CSIFU::all_bridge_pulses_Off() {
-  FORS = false;
+  WITH_FORS = false;
   forward_bridge_F1 = false;
   back_bridge_B1 = false;
   forward_bridge_F2 = false;
@@ -125,7 +125,7 @@ void CSIFU::set_pwm_puls_pause(unsigned short pwm_puls_pause){
   this->pwm_puls_pause = pwm_puls_pause;
 }
 void CSIFU::set_puls_width(unsigned short puls_width_deg){ 
-  puls_width = (puls_width_deg * 10000) / 180;
+  puls_width = (puls_width_deg * 10000 + 90) / 180;
 }
 
 CSIFU::CSIFU(){}   
@@ -134,7 +134,7 @@ void CSIFU::init_and_start(unsigned short pwm_puls_width, unsigned short pwm_pul
   
   this->pwm_puls_width = pwm_puls_width;
   this->pwm_puls_pause = pwm_puls_pause;
-  puls_width = (puls_width_deg * 10000) / 180;
+  puls_width = (puls_width_deg * 10000 + 90) / 180;
   
   LPC_TIM3->MCR = 0x00000000;        // Compare TIM3 с MR0 и MR1, с прерываниями (disabled)
   LPC_TIM3->IR = 0xFFFFFFFF;         // Очистка флагов прерываний
