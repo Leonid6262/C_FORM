@@ -1,4 +1,5 @@
 #include "SIFU.hpp"
+#include "pause_us.hpp"
 #include <stdlib.h>
 
 void CSIFU::rising_puls() {
@@ -11,7 +12,8 @@ void CSIFU::rising_puls() {
       // Текущий номер импульса (1...6)
       N_Pulse = (N_Pulse % s_const.N_PULSES) + 1;
       if(forward_bridge_F1) { 
-        StartForwardBridgePWM0();  
+        StartForwardBridgePWM0(); 
+        Pause_us(2);
         P::IOCON->P1_5 = IOCON_P_PORT;  // P1_3 -> Port
         P::G1->SET = 1UL << bg::SUM1; 
       }
