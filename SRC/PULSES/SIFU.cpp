@@ -3,7 +3,6 @@
 
 void CSIFU::rising_puls() {
   
-  
   if(WITH_FORS){ 
     
     switch (puls_phase) {
@@ -41,7 +40,7 @@ void CSIFU::rising_puls() {
     RISING_MR0 = static_cast<signed int>(LPC_TIM3->MR0);    
     LPC_TIM3->MR1 = static_cast<unsigned int>(RISING_MR0 + puls_width);    
   }
-
+  
   switch (Operating_mode) {   
     // ---СИФУ не синхронизировано, ИУ следуют через 60 градусов--- 
   case EOperating_mode::NO_SYNC:
@@ -143,9 +142,10 @@ void CSIFU::init_and_start(unsigned short pwm_puls_width, unsigned short pwm_pul
   LPC_TIM3->TC = 0;
   LPC_TIM3->MR0 = s_const._60gr;
   LPC_TIM3->MR1 = s_const._60gr + puls_width;
-  LPC_TIM3->CCR = TIM3_CAPTURE_RI;    // Захват T3 по фронту CAP1 без прерываний
   LPC_TIM3->MCR = TIM3_COMPARE_MR0;   // Compare TIM3 с MR0 - enabled
   LPC_TIM3->MCR |= TIM3_COMPARE_MR1;  // Compare TIM3 с MR1 - enabled
+  
+  Operating_mode = EOperating_mode::NO_SYNC;
   
   NVIC_EnableIRQ(TIMER3_IRQn);
  

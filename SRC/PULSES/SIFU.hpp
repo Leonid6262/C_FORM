@@ -25,7 +25,7 @@ class CSIFU {
   // Структура констант
   struct SIFUConst {    
     static constexpr signed short _60gr = (60 * 10000 + 90) / 180;
-    static constexpr signed short t_fors = 50;
+    static constexpr signed short t_fors = 50; // [us]
     static constexpr unsigned int N_PULSES = 6;
   } s_const;
   
@@ -94,15 +94,13 @@ private:
     
     P::PULS_PWM->PR  = PWM_div_0 - 1;
     P::PULS_PWM->MCR = MR0R; // Reset TC on MR0
-    P::PULS_PWM->MR0 = pwm_puls_width + pwm_puls_pause;//PWM_PULS_WIDTH + PWM_PAUSE_WIDTH;
-    P::PULS_PWM->MR2 = pwm_puls_width;//PWM_PULS_WIDTH;
+    P::PULS_PWM->MR0 = pwm_puls_width + pwm_puls_pause;
+    P::PULS_PWM->MR2 = pwm_puls_width;
     P::PULS_PWM->LER = LER_023;
-    P::PULS_PWM->PCR |= PCR_PWMENA2;
-    
+    P::PULS_PWM->PCR |= PCR_PWMENA2;   
     // Важно
     P::PULS_PWM->TCR = COUNTER_RESET; // Обнулили TC и PR
-    P::PULS_PWM->TC  = LPC_PWM0->MR0; // Вручную ставим счетчик в значение финиша
-    
+    P::PULS_PWM->TC  = LPC_PWM0->MR0; // Вручную ставим счетчик в значение финиша    
     // Настройка вывода
     P::IOCON->P1_3 = IOCON_P_PWM; // P1_3 -> PWM   
     P::PULS_PWM->TCR = COUNTER_START; // Запуск
@@ -117,8 +115,8 @@ private:
     
     P::PULS_PWM->PR = PWM_div_0 - 1;
     P::PULS_PWM->MCR = MR0R; // Reset TC on MR0
-    P::PULS_PWM->MR0 = pwm_puls_width + pwm_puls_pause;//PWM_PULS_WIDTH + PWM_PAUSE_WIDTH;
-    P::PULS_PWM->MR3 = pwm_puls_width;//PWM_PULS_WIDTH;
+    P::PULS_PWM->MR0 = pwm_puls_width + pwm_puls_pause;
+    P::PULS_PWM->MR3 = pwm_puls_width;
     P::PULS_PWM->LER = LER_023; 
     P::PULS_PWM->PCR |= PCR_PWMENA3;
     // Важно

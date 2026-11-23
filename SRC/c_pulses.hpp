@@ -30,7 +30,7 @@ class CC_PULSES {
   unsigned short n_cur_bridge = EN_Bridge::F_U;
      
   void start(unsigned short);
-  
+    
   constexpr static unsigned short p_config1[] = {10, 10,  6};
   constexpr static unsigned short p_config2[] = {10, 70, 58};
   constexpr static unsigned short p_config3[] = {25, 25,  6};

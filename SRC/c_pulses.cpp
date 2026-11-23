@@ -1,7 +1,10 @@
 #include "c_pulses.hpp"
 
-CC_PULSES::CC_PULSES(CSIFU& sifu) : sifu(sifu){
-  sifu.init_and_start(p_config1[0], p_config1[1], p_config1[2]);
+CC_PULSES::CC_PULSES(CSIFU& sifu) : sifu(sifu){ 
+  sifu.init_and_start
+    (p_config1[EConfigP::pwm_width], 
+     p_config1[EConfigP::pwm_pause], 
+     p_config1[EConfigP::puls_width]); 
 }
 
 void CC_PULSES::start(unsigned short bridge){
@@ -29,30 +32,30 @@ void CC_PULSES::start(unsigned short bridge){
 void CC_PULSES::c_pulses(){
   if(test_config1 && !test_work){ 
     cur_test_config = 1;     
-    sifu.set_pwm_puls_width(p_config1[0]);
-    sifu.set_pwm_puls_pause(p_config1[1]);
-    sifu.set_puls_width(p_config1[2]);
+    sifu.set_pwm_puls_width(p_config1[EConfigP::pwm_width]);
+    sifu.set_pwm_puls_pause(p_config1[EConfigP::pwm_pause]);
+    sifu.set_puls_width(p_config1[EConfigP::puls_width]);
     start(sel_n_bridge);
   }
   if(test_config2 && !test_work){
     cur_test_config = 2;
-    sifu.set_pwm_puls_width(p_config2[0]);
-    sifu.set_pwm_puls_pause(p_config2[1]);
-    sifu.set_puls_width(p_config2[2]);
+    sifu.set_pwm_puls_width(p_config2[EConfigP::pwm_width]);
+    sifu.set_pwm_puls_pause(p_config2[EConfigP::pwm_pause]);
+    sifu.set_puls_width(p_config2[EConfigP::puls_width]);
     start(sel_n_bridge);
   }
   if(test_config3 && !test_work){
     cur_test_config = 3;
-    sifu.set_pwm_puls_width(p_config3[0]);
-    sifu.set_pwm_puls_pause(p_config3[1]);
-    sifu.set_puls_width(p_config3[2]);
+    sifu.set_pwm_puls_width(p_config3[EConfigP::pwm_width]);
+    sifu.set_pwm_puls_pause(p_config3[EConfigP::pwm_pause]);
+    sifu.set_puls_width(p_config3[EConfigP::puls_width]);
     start(sel_n_bridge);
   }
   if(test_config4 && !test_work){ 
     cur_test_config = 4;
-    sifu.set_pwm_puls_width(p_config4[0]);
-    sifu.set_pwm_puls_pause(p_config4[1]);
-    sifu.set_puls_width(p_config4[2]);
+    sifu.set_pwm_puls_width(p_config4[EConfigP::pwm_width]);
+    sifu.set_pwm_puls_pause(p_config4[EConfigP::pwm_pause]);
+    sifu.set_puls_width(p_config4[EConfigP::puls_width]);
     start(sel_n_bridge);
   }
   if(test_work){ 
@@ -60,7 +63,7 @@ void CC_PULSES::c_pulses(){
     if((cur_test_config != 2) && test_config2) {test_config2 = false;}
     if((cur_test_config != 3) && test_config3) {test_config3 = false;}
     if((cur_test_config != 4) && test_config4) {test_config4 = false;}
-
+    
     if((sel_n_bridge != F_U)  && (n_cur_bridge == F_U))  {sel_n_bridge = F_U; } 
     if((sel_n_bridge != B_U)  && (n_cur_bridge == B_U))  {sel_n_bridge = B_U; }
     if((sel_n_bridge != F_V)  && (n_cur_bridge == F_V))  {sel_n_bridge = F_V; }

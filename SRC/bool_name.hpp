@@ -14,3 +14,4 @@ enum class EVarType {
 };
 enum class PulsPhase { RISING = 0, U_FORS = 1 };
 enum EN_Bridge { F_U = 1, B_U = 2, F_V = 3, B_V = 4, F_UF = 5};
+enum EConfigP { pwm_width = 0, pwm_pause = 1, puls_width = 2};
