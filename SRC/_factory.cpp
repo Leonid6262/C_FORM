@@ -16,10 +16,11 @@ CMenuNavigation CFactory::createMN(CC_PULSES& cpulses) {        // Пульто�
   udrv.init(CSET_UART::configure(EUART::UART_0), UART0_IRQn);  
   return CMenuNavigation(udrv, cpulses);
 }
+
 extern "C" void UART0_IRQHandler(void) { CTerminalUartDriver::getInstance().irq_handler(); }  // Вызов обработчика UART-0
 
 CC_PULSES CFactory::createCPulses(){                            // Контроль ИУ
-  static CSIFU sifu;  
-  CProxyHandlerTIMER::getInstance().set_pointers(&sifu);
-  return CC_PULSES(sifu);
+  static CPULSES pulses;   
+  CProxyHandlerTIMER::getInstance().set_pointers(&pulses);
+  return CC_PULSES(pulses);
 }

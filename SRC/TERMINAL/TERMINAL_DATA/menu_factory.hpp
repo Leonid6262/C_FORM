@@ -31,7 +31,8 @@ inline std::vector<menu_alias::o> MENU_Factory(CC_PULSES& rCP) {
     o("10-10-06deg", {}, rCP.getPointerTestC1(), "", 1, p0, vt::vbool, nm::Ed1V, 0, 1),
     o("25-25-06deg", {}, rCP.getPointerTestC3(), "", 1, p0, vt::vbool, nm::Ed1V, 0, 1),
     o("10-70-60deg", {}, rCP.getPointerTestC2(), "", 1, p0, vt::vbool, nm::Ed1V, 0, 1),
-    o("25-75-60deg", {}, rCP.getPointerTestC4(), "", 1, p0, vt::vbool, nm::Ed1V, 0, 1),}),
+    o("25-75-60deg", {}, rCP.getPointerTestC4(), "", 1, p0, vt::vbool, nm::Ed1V, 0, 1),
+    o("25-50-1kHz",  {}, rCP.getPointerTestC5(), "", 1, p0, vt::vbool, nm::Ed1V, 0, 1),}),
   };
   return MENU;
 }

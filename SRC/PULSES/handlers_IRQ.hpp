@@ -1,14 +1,14 @@
 #pragma once
 
-#include "SIFU.hpp"
+#include "pulses.hpp"
 
 /* Синглтон-прокси для доступа к TIMER_IRQHandler() */
 
 class CProxyHandlerTIMER {
   
 public:  
-  CSIFU* pPuls;
-  void set_pointers(CSIFU*);
+  CPULSES* pPuls;
+  void set_pointers(CPULSES*);
   static CProxyHandlerTIMER& getInstance(); 
   
   static constexpr unsigned int IRQ_MR0 = 0x01;

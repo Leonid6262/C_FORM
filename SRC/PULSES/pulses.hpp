@@ -4,15 +4,15 @@
 #include "bool_name.hpp"
 #include "PeripheralsInit.hpp"
 
-class CSIFU {
+class CPULSES {
  public:
-  CSIFU();
+  CPULSES();
 
-  void FU_bridge_pulses_On(bool);       // Подать импульсы на мост вперёд
-  void FV_bridge_pulses_On();           // Подать импульсы на мост вперёд
-  void BU_bridge_pulses_On();           // Подать импульсы на мост назад
-  void BV_bridge_pulses_On();           // Подать импульсы на мост назад
-  void all_bridge_pulses_Off();         // Снять импульсы с обоих мостов   
+  void FU_bridge_pulses_On(bool, signed int);   // Подать импульсы на мост вперёд
+  void FV_bridge_pulses_On(signed int);         // Подать импульсы на мост вперёд
+  void BU_bridge_pulses_On(signed int);         // Подать импульсы на мост назад
+  void BV_bridge_pulses_On(signed int);         // Подать импульсы на мост назад
+  void all_bridge_pulses_Off();                 // Снять импульсы с обоих мостов   
 
   void init_and_start(unsigned short, unsigned short, unsigned short);  // Инициализация
   void rising_puls();     // Фронт импульса
@@ -21,11 +21,14 @@ class CSIFU {
   void set_pwm_puls_width(unsigned short);
   void set_pwm_puls_pause(unsigned short);
   void set_puls_width(unsigned short);
-
+  void set_n_config(unsigned short);
+  
+  signed int T;
   // Структура констант
   struct SIFUConst {    
     static constexpr signed short _60gr = (60 * 10000 + 90) / 180;
-    static constexpr signed short t_fors = 50; // [us]
+    static constexpr signed short _18gr = (18 * 10000 + 90) / 180;
+    static constexpr signed short t_fors = 25; // [us]
     static constexpr unsigned int N_PULSES = 6;
   } s_const;
   
@@ -36,6 +39,7 @@ private:
   unsigned short pwm_puls_width;
   unsigned short pwm_puls_pause;
   unsigned short puls_width;
+  unsigned short n_config;
   
   static constexpr unsigned int pulsesAll_U[] = { 
     0x00, 
@@ -45,6 +49,15 @@ private:
     0x0C << bg::FIRST_PULS_PORT_U, 
     0x18 << bg::FIRST_PULS_PORT_U,
     0x30 << bg::FIRST_PULS_PORT_U 
+  }; 
+  static constexpr unsigned int pulsesAll_U1k[] = { 
+    0x00, 
+    0x09 << bg::FIRST_PULS_PORT_U, 
+    0x09 << bg::FIRST_PULS_PORT_U, 
+    0x09 << bg::FIRST_PULS_PORT_U, 
+    0x09 << bg::FIRST_PULS_PORT_U, 
+    0x09 << bg::FIRST_PULS_PORT_U,
+    0x09 << bg::FIRST_PULS_PORT_U 
   }; 
   static constexpr unsigned int pulsesAll_V[] = { 
     0x00, 
@@ -88,8 +101,12 @@ private:
   
   inline void StartForwardBridgePWM0() { //SUM0, PWM0:2, P1:3
     
-    P::G3->CLR = pulsesAll_U[((N_Pulse - 1) % s_const.N_PULSES) + 1];
-
+    if(n_config == 5){
+      P::G3->CLR = pulsesAll_U1k[((N_Pulse - 1) % s_const.N_PULSES) + 1];
+    }else{
+      P::G3->CLR = pulsesAll_U[((N_Pulse - 1) % s_const.N_PULSES) + 1];
+    }
+    
     P::SC->PCONP |= CLKPWR_PCONP_PCPWM0;
     
     P::PULS_PWM->PR  = PWM_div_0 - 1;
@@ -134,8 +151,6 @@ private:
   bool back_bridge_B2 = false;
   signed int RISING_MR0;
   
-  enum class EOperating_mode { NO_SYNC, RESYNC, NORMAL, PHASING };
-  EOperating_mode Operating_mode = EOperating_mode::NO_SYNC;  // Текущий режим работы СИФУ
   PulsPhase puls_phase = PulsPhase::RISING;
 
   // -- Аппаратные константы ----------------------------------------------------------------------

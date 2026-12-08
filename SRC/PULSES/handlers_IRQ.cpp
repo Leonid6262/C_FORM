@@ -6,7 +6,7 @@ CProxyHandlerTIMER& CProxyHandlerTIMER::getInstance() {
   return instance;
 }
 
-void CProxyHandlerTIMER::set_pointers(CSIFU* pPuls) {
+void CProxyHandlerTIMER::set_pointers(CPULSES* pPuls) {
   this->pPuls = pPuls;
 }
 

@@ -3,7 +3,7 @@
 #include "set_uart.hpp"
 #include "menu_navigation.hpp"
 #include "PeripheralsInit.hpp"
-#include "SIFU.hpp"
+#include "pulses.hpp"
 #include "handlers_IRQ.hpp"
 #include "c_pulses.hpp"
 

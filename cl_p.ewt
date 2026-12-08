@@ -2871,7 +2871,7 @@
                 <name>$PROJ_DIR$\SRC\PULSES\handlers_IRQ.cpp</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\SRC\PULSES\SIFU.cpp</name>
+                <name>$PROJ_DIR$\SRC\PULSES\pulses.cpp</name>
             </file>
         </group>
         <group>
