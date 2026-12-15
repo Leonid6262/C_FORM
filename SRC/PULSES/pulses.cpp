@@ -24,6 +24,7 @@ void CPULSES::rising_puls() {
     LPC_TIM3->MR1 = static_cast<unsigned int>(RISING_MR0 + puls_width);     
     // Следующий заход через t_fors
     LPC_TIM3->MR0 = static_cast<unsigned int>(RISING_MR0 + s_const.t_fors); 
+    
     return;
   case PulsPhase::U_FORS:
   default: 
@@ -55,6 +56,8 @@ void CPULSES::faling_puls() {
   P::G1->CLR = 1UL << bg::SUM3; 
   LPC_IOCON->P1_28 = IOCON_P_PORT;
   P::G1->CLR = 1UL << bg::SUM4; 
+  
+  update_modbus_data();  
   
 }
 
@@ -116,7 +119,7 @@ void CPULSES::set_n_config(unsigned short n_config){
   this->n_config = n_config;
 }
 
-CPULSES::CPULSES(){}   
+CPULSES::CPULSES( CModbusDataProxy& rModbusData) : rModbusData(rModbusData){}   
 
 void CPULSES::init_and_start(unsigned short pwm_puls_width, unsigned short pwm_puls_pause, unsigned short puls_width_deg) {
   
@@ -136,5 +139,21 @@ void CPULSES::init_and_start(unsigned short pwm_puls_width, unsigned short pwm_p
   LPC_TIM3->MCR |= TIM3_COMPARE_MR1;  // Compare TIM3 с MR1 - enabled
   
   NVIC_EnableIRQ(TIMER3_IRQn);
- 
+}
+
+void CPULSES::update_modbus_data() { 
+  //--- Обновление данных для MoBus (F03, F04), запись по F06 ---
+  /*if(rModbusData.getInstance().isDirty) {
+    rModbusData.getInstance().isDirty = false;
+    rSet.getSettings().RAlarm1 = rModbusData.getInstance().registers[CModbusDataProxy::RegAlarm1].value;
+    rSet.getSettings().RAlarm2 = rModbusData.getInstance().registers[CModbusDataProxy::RegAlarm2].value;
+  } 
+  if(rModbusData.getInstance().registers[CModbusDataProxy::RegSaveEEP].value == CModbusDataProxy::SaveCode) {
+    rModbusData.getInstance().registers[CModbusDataProxy::RegSaveEEP].value = 0;
+    rSet.saveSettings();
+  } */
+  rModbusData.getInstance().registers[CModbusDataProxy::RegStatus].value = 123;
+  rModbusData.getInstance().registers[CModbusDataProxy::RegR].value      = 456;
+  //rModbusData.getInstance().registers[CModbusDataProxy::RegAlarm1].value = rSet.getSettings().RAlarm1;
+  //rModbusData.getInstance().registers[CModbusDataProxy::RegAlarm2].value = rSet.getSettings().RAlarm2; 
 }

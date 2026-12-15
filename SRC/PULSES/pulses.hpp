@@ -3,11 +3,13 @@
 #include "LPC407x_8x_177x_8x.h"
 #include "bool_name.hpp"
 #include "PeripheralsInit.hpp"
+#include "mbDataProxy.hpp"
 
 class CPULSES {
  public:
-  CPULSES();
-
+  CPULSES(CModbusDataProxy&);
+  CModbusDataProxy& rModbusData;
+  
   void FU_bridge_pulses_On(bool, signed int);   // Подать импульсы на мост вперёд
   void FV_bridge_pulses_On(signed int);         // Подать импульсы на мост вперёд
   void BU_bridge_pulses_On(signed int);         // Подать импульсы на мост назад
@@ -40,6 +42,8 @@ private:
   unsigned short pwm_puls_pause;
   unsigned short puls_width;
   unsigned short n_config;
+  
+  void update_modbus_data();
   
   static constexpr unsigned int pulsesAll_U[] = { 
     0x00, 

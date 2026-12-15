@@ -14,10 +14,13 @@ namespace P {
   
   constexpr LPC_TIM_TypeDef* SYST = LPC_TIM0;
   constexpr LPC_TIM_TypeDef* TIM3 = LPC_TIM3;  
-  constexpr LPC_UART_TypeDef* UART0 = LPC_UART0;    
+  constexpr LPC_UART_TypeDef* UART0 = LPC_UART0; 
+  constexpr LPC_UART_TypeDef* UART2 = LPC_UART2; 
   constexpr LPC_IOCON_TypeDef* IOCON = LPC_IOCON;   
   constexpr LPC_SC_TypeDef* SC = LPC_SC;                
   constexpr LPC_PWM_TypeDef* PULS_PWM = LPC_PWM0;  // PWM ИУ
+  
+  constexpr LPC_GPDMA_TypeDef*  GPDMA = LPC_GPDMA;
 }
 
 class CPERIPHERIALS_INIT {
@@ -36,12 +39,14 @@ public:
   void powerON() {
     P::SC->PCONP |= CLKPWR_PCONP_PCTIM0;
     P::SC->PCONP |= CLKPWR_PCONP_PCTIM3;          
-    P::SC->PCONP |= CLKPWR_PCONP_PCUART0;      
+    P::SC->PCONP |= CLKPWR_PCONP_PCUART0;
+    P::SC->PCONP |= CLKPWR_PCONP_PCGPDMA;
   }
   
   void initIOCON() {    
     P::IOCON->P0_2 = bf::IOCON_U0_TXD;          // U0_TXD
     P::IOCON->P0_3 = bf::IOCON_U0_RXD;          // U0_RXD    
+    P::IOCON->P5_0 = bf::IOCON_PULL_UP;         // S6:1
   }
   
   void initTimers() {     

@@ -2143,6 +2143,24 @@
     <group>
         <name>SRC</name>
         <group>
+            <name>MB_SLAVE</name>
+            <file>
+                <name>$PROJ_DIR$\SRC\MB_SLAVE\mb_rtu_slave.cpp</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\SRC\MB_SLAVE\mb_rtu_slave.hpp</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\SRC\MB_SLAVE\mbDataProxy.hpp</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\SRC\MB_SLAVE\mbUartDriver.cpp</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\SRC\MB_SLAVE\mbUartDriver.hpp</name>
+            </file>
+        </group>
+        <group>
             <name>PERIPHERIALS</name>
             <file>
                 <name>$PROJ_DIR$\SRC\PERIPHERIALS\ControlBits.hpp</name>
@@ -2201,6 +2219,9 @@
         </file>
         <file>
             <name>$PROJ_DIR$\SRC\c_pulses.cpp</name>
+        </file>
+        <file>
+            <name>$PROJ_DIR$\SRC\controllerDMA.cpp</name>
         </file>
         <file>
             <name>$PROJ_DIR$\SRC\IntPriority.hpp</name>

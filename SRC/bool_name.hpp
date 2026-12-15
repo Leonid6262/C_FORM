@@ -1,5 +1,5 @@
 #pragma once
-
+enum class State         { OFF         = 0, ON      = 1 };
 enum class EVarType {
     NONE,
     sshort,

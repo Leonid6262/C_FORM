@@ -10,12 +10,15 @@ namespace bg {
   static constexpr unsigned int FIRST_PULS_PORT_V = 24;   // 1-й импульс в порту V-шестёрки
   static constexpr unsigned int OFF_PULSES_U = 0x3F<<FIRST_PULS_PORT_U; // Все импульсы управления U-шестёрки
   static constexpr unsigned int OFF_PULSES_V = 0x3F<<FIRST_PULS_PORT_V; // Все импульсы управления U-шестёрки
+  
+  static constexpr unsigned short Pin1 = 0;
 }
 
 namespace bf {
   // Биты управления функциями GPIO 
   static constexpr unsigned int IOCON_U0_TXD  = 0x1;  
   static constexpr unsigned int IOCON_U0_RXD  = 0x1;
+  static constexpr unsigned int IOCON_PULL_UP = 0x10;
 }
 
 namespace bUART {  
