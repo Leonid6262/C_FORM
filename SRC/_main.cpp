@@ -7,16 +7,11 @@ void main(void) {
   CFactory::Peripherals_init();                         // Инициализация периферии
   Priorities::initPriorities();                         // Распределение векторов по группам (файл IntPriority.hpp)
   
-  static auto cpulses = CFactory::createCPulses();              // Тесты ИУ
-  static auto* mb_slave = CFactory::create_MBslave();            // ModBus slave 
-  static auto* menu_navigation = CFactory::createMN(cpulses);    // Пультовый терминал
+  static auto test_mb = CFactory::createTMB();          // Тесты ИУ по MB
+  static auto mb_slave = CFactory::create_MBslave();    // ModBus slave 
   
-  while (true) {     
-    cpulses.c_pulses();   
-    if(CFactory::get_Uart0Mode() == EUart0Mode::Modbus){  
-      mb_slave->monitor();               // Мониторинг запросов по ModBus
-    }else{
-      menu_navigation->get_key();        // Работа с ПТ
-    }        
+  while (true) {            
+    mb_slave.monitor();               // Мониторинг запросов по ModBus
+    test_mb.c_pulses();
   } 
 }

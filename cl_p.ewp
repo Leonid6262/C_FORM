@@ -345,7 +345,7 @@
                     <state>$PROJ_DIR$\OBJ\</state>
                     <state>$PROJ_DIR$\SRC\INIT\</state>
                     <state>$PROJ_DIR$\SRC\ANALOG\</state>
-                    <state>$PROJ_DIR$\SRC\TEST\</state>
+                    <state>$PROJ_DIR$\SRC\TESTS\</state>
                     <state>$PROJ_DIR$\SRC\MB_SLAVE\</state>
                     <state>$PROJ_DIR$\SRC\PULSES\</state>
                     <state>$PROJ_DIR$\SRC\PULSES\REGULATORS\</state>
@@ -2185,28 +2185,10 @@
             </file>
         </group>
         <group>
-            <name>TERMINAL</name>
-            <group>
-                <name>TERMINAL_CODE</name>
-                <file>
-                    <name>$PROJ_DIR$\SRC\TERMINAL\TERMINAL_CODE\key_kodes.hpp</name>
-                </file>
-                <file>
-                    <name>$PROJ_DIR$\SRC\TERMINAL\TERMINAL_CODE\menu_navigation.cpp</name>
-                </file>
-                <file>
-                    <name>$PROJ_DIR$\SRC\TERMINAL\TERMINAL_CODE\string_utils.cpp</name>
-                </file>
-                <file>
-                    <name>$PROJ_DIR$\SRC\TERMINAL\TERMINAL_CODE\terminalUartDriver.cpp</name>
-                </file>
-            </group>
-            <group>
-                <name>TERMINAL_DATA</name>
-                <file>
-                    <name>$PROJ_DIR$\SRC\TERMINAL\TERMINAL_DATA\menu_factory.hpp</name>
-                </file>
-            </group>
+            <name>TESTS</name>
+            <file>
+                <name>$PROJ_DIR$\SRC\TESTS\testsMB.cpp</name>
+            </file>
         </group>
         <file>
             <name>$PROJ_DIR$\SRC\_factory.cpp</name>
@@ -2216,9 +2198,6 @@
         </file>
         <file>
             <name>$PROJ_DIR$\SRC\bool_name.hpp</name>
-        </file>
-        <file>
-            <name>$PROJ_DIR$\SRC\c_pulses.cpp</name>
         </file>
         <file>
             <name>$PROJ_DIR$\SRC\controllerDMA.cpp</name>

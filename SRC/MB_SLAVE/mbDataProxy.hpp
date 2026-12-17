@@ -18,11 +18,11 @@ public:
   bool isDirty = false;
   
   enum ERegisters {
-    RegStatus,          // Статус регистр
-    RegR,               // Текущее измерение
-    RegAlarm1,          // Текущее значение 1-го Alarm
-    RegAlarm2,          // Текущее значение 2-го Alarm
-    RegSaveEEP          // Команда записи в EEPROM (0xAA55)
+    Bridge,
+    Sum,
+    Fors,
+    PWM_conf,
+    State
   };
   
   static constexpr unsigned short SaveCode = 0xAA55;
@@ -30,11 +30,11 @@ public:
 private:
   CModbusDataProxy() {
     // Инициализация прав доступа
-    registers[RegStatus]  = {0, false}; // RO
-    registers[RegR]       = {0, false}; // RO
-    registers[RegAlarm1]  = {0, true};  // RW
-    registers[RegAlarm2]  = {0, true};  // RW
-    registers[RegSaveEEP] = {0, true};  // RW
+    registers[Bridge]           = {0, true}; // RW
+    registers[Sum]              = {0, true}; // RW
+    registers[Fors]             = {0, true}; // RW
+    registers[PWM_conf]         = {0, true}; // RW
+    registers[State]            = {0, true}; // RW
   }
   CModbusDataProxy(const CModbusDataProxy&) = delete;
   CModbusDataProxy& operator=(const CModbusDataProxy&) = delete;   

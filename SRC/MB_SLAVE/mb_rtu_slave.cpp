@@ -72,10 +72,10 @@ void CMBSLAVE::Answer(unsigned char Function) {
     }
     break;
   case F06:
-    if (rModbusData.registers[AddressReg].isWritable) { // Если поле редактируемое,
-      rModbusData.registers[AddressReg].value = Value;  // записываем значение в Proxy-массив 
-      rModbusData.isDirty = true;                       // и устанавливаем флаг - данные изменились (для EEPROM)
-      for (int i = 0; i < LRequestF346; i++) {          // Формируем ответ (Эхо запроса)
+    if (rModbusData.registers[AddressReg].isWritable) {         // Если поле редактируемое,
+      rModbusData.registers[AddressReg].value = Value;     // записываем значение в Proxy-массив 
+      rModbusData.isDirty = true;                               // и устанавливаем флаг - данные изменились (для EEPROM)
+      for (int i = 0; i < LRequestF346; i++) {                  // Формируем ответ (Эхо запроса)
         tx_mbs_buffer[i] = rx_mbs_buffer[i];
       }   
       rUartDrv.transfer_data(LRequestF346); 
