@@ -14,34 +14,119 @@ CMBSLAVE::StatusTO CMBSLAVE::TimeoutStatus() {
   return StatusTO::NOT_EXPIRED;
 }
 
-void CMBSLAVE::ParseRequestF346() {
+void CMBSLAVE::ParseRequest() {
+  const unsigned short rx_len = rUartDrv.rx_idx;
+  if (rx_len < 4) return;
+  if (rx_mbs_buffer[bAddressSlave] != *pAddressSlave) return;
   
-  if(rx_mbs_buffer[bAddressSlave] != *pAddressSlave) return;
-  if (rUartDrv.rx_idx != LRequestF346) return;
-  unsigned short crc_calc = CCRC16::calc(rx_mbs_buffer, LRequestF346 - 2);
-  unsigned short crc_received = (rx_mbs_buffer[bCRC16 + 1] << 8) | rx_mbs_buffer[bCRC16];
-  if(crc_calc != crc_received) return;
-                                        
   Function = rx_mbs_buffer[bFunction];
+  
+  // 1. Проверка длины кадра под конкретную функцию
+  unsigned short expected_len = 0;
+  if (Function == F03 || Function == F04 || Function == F06) {
+    expected_len = LRequestF346; // 8 байт
+  } else if (Function == F16) {
+    if (rx_len < 9) return;
+    const unsigned char byte_count = rx_mbs_buffer[6];
+    expected_len = static_cast<unsigned short>(9u + byte_count);
+  } else {
+    // CRC всё равно стоит проверять до отправки исключения на шумной линии
+    const unsigned short crc_calc = CCRC16::calc(rx_mbs_buffer, rx_len - 2);
+    const unsigned short crc_rx =
+      static_cast<unsigned short>((rx_mbs_buffer[rx_len - 1] << 8) | rx_mbs_buffer[rx_len - 2]);
+    if (crc_calc == crc_rx) {
+      sendException(Function, Illegal_Function);
+    }
+    return;
+  }
+  
+  if (rx_len != expected_len) return;
+  
+  // 2. Проверка CRC по реальной длине кадра
+  const unsigned short crc_calc = CCRC16::calc(rx_mbs_buffer, rx_len - 2);
+  const unsigned short crc_received =
+    static_cast<unsigned short>((rx_mbs_buffer[rx_len - 1] << 8) | rx_mbs_buffer[rx_len - 2]);
+  if (crc_calc != crc_received) return;
   
   switch (Function) {
   case F03:
-  case F04: 
-    StartingAddress = (rx_mbs_buffer[bStartAddress] << 8) | rx_mbs_buffer[bStartAddress + 1];
-    Quantity = (rx_mbs_buffer[bQuantity] << 8) | rx_mbs_buffer[bQuantity + 1];
-    if ((StartingAddress + Quantity) > rModbusData.QFields) return;
+  case F04: {
+    StartingAddress = static_cast<unsigned short>(
+                                                  (rx_mbs_buffer[bStartAddress] << 8) | rx_mbs_buffer[bStartAddress + 1]);
+    Quantity = static_cast<unsigned short>(
+                                           (rx_mbs_buffer[bQuantity] << 8) | rx_mbs_buffer[bQuantity + 1]);
+    if (Quantity == 0 || (static_cast<unsigned int>(StartingAddress) + Quantity) > rModbusData.QFields) {
+      sendException(Function, Exception_Illegal_Data_Address);
+      return;
+    }
     Answer(Function);
     break;
-  case F06:
-    AddressReg = (rx_mbs_buffer[bAddressReg] << 8) | rx_mbs_buffer[bAddressReg + 1];
-    if(AddressReg > (rModbusData.QFields - 1)) return;
-    Value = (rx_mbs_buffer[bQuantity] << 8) | rx_mbs_buffer[bQuantity + 1];
+  }
+  
+  case F06: {
+    AddressReg = static_cast<unsigned short>(
+                                             (rx_mbs_buffer[bAddressReg] << 8) | rx_mbs_buffer[bAddressReg + 1]);
+    if (AddressReg >= rModbusData.QFields) {
+      sendException(F06, Exception_Illegal_Data_Address);
+      return;
+    }
+    Value = static_cast<unsigned short>(
+                                        (rx_mbs_buffer[bQuantity] << 8) | rx_mbs_buffer[bQuantity + 1]);
     Answer(F06);
     break;
+  }
+  
+  case F16: {
+    StartingAddress = static_cast<unsigned short>(
+                                                  (rx_mbs_buffer[2] << 8) | rx_mbs_buffer[3]);
+    Quantity = static_cast<unsigned short>(
+                                           (rx_mbs_buffer[4] << 8) | rx_mbs_buffer[5]);
+    const unsigned char byte_count = rx_mbs_buffer[6];
+    
+    if (Quantity == 0 || Quantity > MODBUS_MAX_WRITE_REGS || byte_count != Quantity * 2) {
+      sendException(F16, Exception_Illegal_Data_Value);
+      return;
+    }
+    if ((static_cast<unsigned int>(StartingAddress) + Quantity) > rModbusData.QFields) {
+      sendException(F16, Exception_Illegal_Data_Address);
+      return;
+    }
+    Answer(F16);
+    break;
+  } 
   default:
     sendException(Function, Illegal_Function);
     break;
-  } 
+  }
+  /*
+  if(rx_mbs_buffer[bAddressSlave] != *pAddressSlave) return;
+  if (rUartDrv.rx_idx != LRequestF346) return; 
+  
+  unsigned short crc_calc = CCRC16::calc(rx_mbs_buffer, LRequestF346 - 2);
+  unsigned short crc_received = (rx_mbs_buffer[bCRC16 + 1] << 8) | rx_mbs_buffer[bCRC16];
+  if(crc_calc != crc_received) return;
+  
+  Function = rx_mbs_buffer[bFunction];
+  
+  switch (Function) {
+case F03:
+case F04: 
+  StartingAddress = (rx_mbs_buffer[bStartAddress] << 8) | rx_mbs_buffer[bStartAddress + 1];
+  Quantity = (rx_mbs_buffer[bQuantity] << 8) | rx_mbs_buffer[bQuantity + 1];
+  if ((StartingAddress + Quantity) > rModbusData.QFields) return;
+  Answer(Function);
+  break;
+case F06:
+  AddressReg = (rx_mbs_buffer[bAddressReg] << 8) | rx_mbs_buffer[bAddressReg + 1];
+  if(AddressReg > (rModbusData.QFields - 1)) return;
+  Value = (rx_mbs_buffer[bQuantity] << 8) | rx_mbs_buffer[bQuantity + 1];
+  Answer(F06);
+  break;
+  default:
+  sendException(Function, Illegal_Function);
+  break;
+} 
+  */
 }
 
 void CMBSLAVE::Answer(unsigned char Function) {
@@ -83,6 +168,41 @@ void CMBSLAVE::Answer(unsigned char Function) {
       sendException(F06, Illegal_Function);             // Ошибка доступа
     }       
     break;
+  case F16: {
+    // Сначала проверяем доступность всех регистров на запись
+    for (unsigned short i = 0; i < Quantity; i++) {
+      if (!rModbusData.registers[StartingAddress + i].isWritable) {
+        sendException(F16, Illegal_Function); // или код ошибки доступа по вашей карте регистров
+        return;
+      }
+    }
+    
+    // Записываем блок (big-endian в кадре Modbus)
+    unsigned short data_idx = 7;
+    for (unsigned short i = 0; i < Quantity; i++) {
+      const unsigned short val = static_cast<unsigned short>(
+                                                             (rx_mbs_buffer[data_idx] << 8) | rx_mbs_buffer[data_idx + 1]);
+      data_idx += 2;
+      rModbusData.registers[StartingAddress + i].value = val;
+    }
+    rModbusData.isDirty = true;
+    
+    // Формируем ответ: Addr, 0x10, StartAddr Hi/Lo, Quantity Hi/Lo, CRC Lo/Hi
+    unsigned short tx_idx = 0;
+    tx_mbs_buffer[tx_idx++] = static_cast<unsigned char>(*pAddressSlave);
+    tx_mbs_buffer[tx_idx++] = F16;
+    tx_mbs_buffer[tx_idx++] = static_cast<unsigned char>(StartingAddress >> 8);
+    tx_mbs_buffer[tx_idx++] = static_cast<unsigned char>(StartingAddress & 0xFF);
+    tx_mbs_buffer[tx_idx++] = static_cast<unsigned char>(Quantity >> 8);
+    tx_mbs_buffer[tx_idx++] = static_cast<unsigned char>(Quantity & 0xFF);
+    
+    const unsigned short crc_calc = CCRC16::calc(tx_mbs_buffer, tx_idx);
+    tx_mbs_buffer[tx_idx++] = static_cast<unsigned char>(crc_calc & 0xFF);
+    tx_mbs_buffer[tx_idx++] = static_cast<unsigned char>(crc_calc >> 8);
+    
+    rUartDrv.transfer_data(tx_idx);
+    break;
+  }
   default:
     break;
   } 
@@ -105,7 +225,7 @@ void CMBSLAVE::sendException(unsigned char function, unsigned char exceptionCode
 
 void CMBSLAVE::monitor() {  
   if (TimeoutStatus() == StatusTO::EXPIRED) {    
-    ParseRequestF346(); 
+    ParseRequest(); 
     rUartDrv.rx_idx = 0; 
   } 
 }

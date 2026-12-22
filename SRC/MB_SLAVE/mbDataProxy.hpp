@@ -13,12 +13,11 @@ public:
     bool isWritable;            // Права доступа
   };
   
-  static constexpr unsigned short QFields = 5;  // Количество регистров ModBus
+  static constexpr unsigned short QFields = 4;  // Количество регистров ModBus
   Register registers[QFields];
   bool isDirty = false;
   
   enum ERegisters {
-    Bridge,
     Sum,
     Fors,
     PWM_conf,
@@ -30,7 +29,6 @@ public:
 private:
   CModbusDataProxy() {
     // Инициализация прав доступа
-    registers[Bridge]           = {0, true}; // RW
     registers[Sum]              = {0, true}; // RW
     registers[Fors]             = {0, true}; // RW
     registers[PWM_conf]         = {0, true}; // RW

@@ -11,18 +11,16 @@ void CPULSES::rising_puls() {
     N_Pulse = (N_Pulse % s_const.N_PULSES) + 1;
     
     if(BRIDGE.STATE == P_STATE::WORK){
-      if      ((BRIDGE.UV == N_BRIDGE::U) && (BRIDGE.SUM == N_SUM::SUM0))  { StartForwardBridgePWM0();      } // импульсы U, шим SUM0
-      else if ((BRIDGE.UV == N_BRIDGE::U) && (BRIDGE.SUM == N_SUM::SUM1))  { StartBackBridgePWM0();         } // импульсы U, шим SUM1
-      else if ((BRIDGE.UV == N_BRIDGE::V) && (BRIDGE.SUM == N_SUM::SUM3))  { StartForwardBridgeMC1pwm();    } // импульсы V, шим SUM3
-      else if ((BRIDGE.UV == N_BRIDGE::V) && (BRIDGE.SUM == N_SUM::SUM4))  { StartForwardBridgeMC2pwm();    } // импульсы V, шим SUM4
-      else if ((BRIDGE.UV == N_BRIDGE::U) && (BRIDGE.SUM == N_SUM::_2SUM)) { StartForwardBridgePWM0_2SUM(); } // импульсы U, шим SUM0 и SUM1                                                                                      
-      else if ((BRIDGE.UV == N_BRIDGE::U) && (BRIDGE.SUM == N_SUM::SUM_NO_OFF) && !start_no_off) 
+      if ((BRIDGE.PWM_CONF == N_PWM_CONF::_25_75_0_3) && !start_no_off) 
       { 
         start_no_off = true;
         StartForwardBridgePWM0();
         P::G3->SET =  0x3F << bg::FIRST_PULS_PORT_U;
         P::G3->CLR =  0x0B << bg::FIRST_PULS_PORT_U;
       }   
+      else if (BRIDGE.SUM == N_SUM::SUM0)  { StartForwardBridgePWM0();      } // импульсы U, шим SUM0
+      else if (BRIDGE.SUM == N_SUM::SUM1)  { StartBackBridgePWM0();         } // импульсы U, шим SUM1
+      else if (BRIDGE.SUM == N_SUM::_2SUM) { StartForwardBridgePWM0_2SUM(); } // импульсы U, шим SUM0 и SUM1                                                                                      
     }
     if((BRIDGE.STATE == P_STATE::STOP) && start_no_off) { P::G3->SET =  0x3F << bg::FIRST_PULS_PORT_U; start_no_off = false; } 
     

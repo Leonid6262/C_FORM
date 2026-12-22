@@ -12,13 +12,18 @@ private:
 
  enum class StatusTO { NO_RECEPTION, NOT_EXPIRED, EXPIRED };
  StatusTO TimeoutStatus();
- void ParseRequestF346();
+ void ParseRequest();
  void Answer(unsigned char);
  void sendException(unsigned char, unsigned char);
  
- static constexpr unsigned char F03 = 3;
- static constexpr unsigned char F04 = 4;
- static constexpr unsigned char F06 = 6;
+ static constexpr unsigned char F03 =  3;
+ static constexpr unsigned char F04 =  4;
+ static constexpr unsigned char F06 =  6;
+ static constexpr unsigned char F16 = 16;
+ 
+ static constexpr unsigned short MODBUS_MAX_WRITE_REGS = 123;
+ static constexpr unsigned char Exception_Illegal_Data_Address = 0x02;
+ static constexpr unsigned char Exception_Illegal_Data_Value   = 0x03;
  
  static constexpr unsigned char LRequestF346 = 8;
  static constexpr unsigned char Illegal_Function = 1;

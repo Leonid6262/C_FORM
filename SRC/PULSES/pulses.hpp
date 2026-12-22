@@ -25,17 +25,15 @@ class CPULSES {
   unsigned char N_Pulse = 1;
     
   enum class PulsPhase  { RISING = 0, U_FORS = 1 };
-  enum class N_BRIDGE   { U, V};
-  enum class N_SUM      { SUM0, SUM1, SUM3, SUM4, _2SUM, SUM_NO_OFF };
+  enum class N_SUM      { SUM0, SUM1, _2SUM };
   enum class M_FORS     { NO_FORS, WITH_FORS };
-  enum class N_PWM_CONF { _10_10_6, _10_70_60, _25_25_6, _25_75_60, _25_50_9_2P };
+  enum class N_PWM_CONF { _10_10_333, _10_70_3222, _25_25_333, _25_75_3222, _25_50_500_2, _25_75_0_3 };
   enum class P_STATE    { STOP, WORK };
   
   struct {  
-    N_BRIDGE UV = N_BRIDGE::U;          // U или V шестёрка
-    N_SUM SUM = N_SUM::SUM0;            // SUM0, SUM1, SUM3, SUM4
+    N_SUM SUM = N_SUM::SUM0;            // SUM0, SUM1
     M_FORS FORS = M_FORS::NO_FORS;
-    N_PWM_CONF PWM_CONF = N_PWM_CONF::_10_10_6;
+    N_PWM_CONF PWM_CONF = N_PWM_CONF::_10_10_333;
     P_STATE STATE = P_STATE::STOP;  
   }BRIDGE;
   
@@ -44,6 +42,16 @@ class CPULSES {
     unsigned short pwm_puls_pause;
     unsigned short puls_width;    
   }PWM_CONF;
+  
+    // Конфигурация PWM: Импульс[мкс] Пауза[мкс] Длительность[мкс]
+  constexpr static unsigned short config_pulses[][6] = {
+    {10, 10,  333}, 
+    {10, 70, 3222},
+    {25, 25,  333},
+    {25, 75, 3222},
+    {25, 50,  500},
+    {25, 75,    0},
+  };
   
 private:
   
@@ -130,7 +138,7 @@ private:
   
   inline void StartForwardBridgePWM0() { //SUM0, PWM0:2, P1:3
     
-    if(BRIDGE.PWM_CONF == N_PWM_CONF::_25_50_9_2P){
+    if(BRIDGE.PWM_CONF == N_PWM_CONF::_25_50_500_2){
       P::G3->CLR = pulsesAll_U1k[((N_Pulse - 1) % s_const.N_PULSES) + 1];
       T = s_const._1ms;
     }else{
