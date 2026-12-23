@@ -18,11 +18,15 @@ void CPULSES::rising_puls() {
         P::G3->SET =  0x3F << bg::FIRST_PULS_PORT_U;
         P::G3->CLR =  0x0B << bg::FIRST_PULS_PORT_U;
       }   
-      else if (BRIDGE.SUM == N_SUM::SUM0)  { StartForwardBridgePWM0();      } // импульсы U, шим SUM0
-      else if (BRIDGE.SUM == N_SUM::SUM1)  { StartBackBridgePWM0();         } // импульсы U, шим SUM1
-      else if (BRIDGE.SUM == N_SUM::_2SUM) { StartForwardBridgePWM0_2SUM(); } // импульсы U, шим SUM0 и SUM1                                                                                      
+      else if (BRIDGE.SUM == N_SUM::SUM0  && !start_no_off)  { StartForwardBridgePWM0();      } // импульсы U, шим SUM0
+      else if (BRIDGE.SUM == N_SUM::SUM1  && !start_no_off)  { StartBackBridgePWM0();         } // импульсы U, шим SUM1
+      else if (BRIDGE.SUM == N_SUM::_2SUM && !start_no_off)  { StartForwardBridgePWM0_2SUM(); } // импульсы U, шим SUM0 и SUM1                                                                                      
     }
-    if((BRIDGE.STATE == P_STATE::STOP) && start_no_off) { P::G3->SET =  0x3F << bg::FIRST_PULS_PORT_U; start_no_off = false; } 
+    if((BRIDGE.STATE == P_STATE::STOP) && start_no_off) { 
+      P::G3->SET =  0x3F << bg::FIRST_PULS_PORT_U; 
+      P::SC->PCONP &= ~CLKPWR_PCONP_PCPWM0; // Выкл. PWM
+      start_no_off = false; 
+    } 
     
     if((BRIDGE.FORS == M_FORS::WITH_FORS) && (BRIDGE.STATE == P_STATE::WORK)){
       P::IOCON->P1_5 = IOCON_P_PORT;  // P1_3 -> Port
